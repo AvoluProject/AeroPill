@@ -1,0 +1,81 @@
+name: AeroWind Android CI
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aerowind-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare persistent development signing key
+        shell: bash
+        env:
+          AEROWIND_KEYSTORE_BASE64: ${{ secrets.AEROWIND_KEYSTORE_BASE64 }}
+          AEROWIND_STORE_PASSWORD: ${{ secrets.AEROWIND_STORE_PASSWORD }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -n "${AEROWIND_KEYSTORE_BASE64:-}" && -n "${AEROWIND_STORE_PASSWORD:-}" ]]; then
+            printf '%s' "$AEROWIND_KEYSTORE_BASE64" | base64 --decode > app/aerowind-debug.keystore
+            chmod 600 app/aerowind-debug.keystore
+            echo "Persistent development signing key configured."
+          else
+            echo "Persistent key is not configured; Gradle will use its default debug key."
+            echo "Run scripts/deploy.sh once from Termux to configure a stable update key."
+          fi
+
+      - name: Validate Gradle configuration
+        run: gradle --version
+
+      - name: Run unit tests and assemble debug APK
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Calculate APK checksum
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          APK="$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          sha256sum "$APK" | tee app/build/outputs/apk/debug/SHA256SUMS.txt
+
+      - name: Upload AeroWind debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AeroWind-debug-apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build summary
+        if: success()
+        run: |
+          echo '## AeroWind build berhasil' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Unit test lulus dan APK debug tersedia pada artifact **AeroWind-debug-apk**.' >> "$GITHUB_STEP_SUMMARY"

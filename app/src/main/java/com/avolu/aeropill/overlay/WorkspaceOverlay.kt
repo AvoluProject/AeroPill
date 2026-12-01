@@ -12,6 +12,8 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -39,6 +41,13 @@ class WorkspaceOverlay(
     private var root: FrameLayout? = null
     private var browser: WebView? = null
     private var windowParams: WindowManager.LayoutParams? = null
+    private var gestureMode = 0 // 1 = pindah, 2 = ubah ukuran
+    private var gestureRawX = 0f
+    private var gestureRawY = 0f
+    private var gestureX = 0
+    private var gestureY = 0
+    private var gestureWidth = 0
+    private var gestureHeight = 0
 
     fun isShowing(): Boolean = root != null
 
@@ -70,6 +79,8 @@ class WorkspaceOverlay(
             }
         }
 
+        webView.setOnTouchListener { _, event -> handleWindowTouch(event) }
+
         val container = FrameLayout(context).apply {
             background = GradientDrawable().apply {
                 setColor(android.graphics.Color.rgb(244, 246, 251))
@@ -85,10 +96,14 @@ class WorkspaceOverlay(
         }
 
         val metrics = context.resources.displayMetrics
-        val width = (metrics.widthPixels - dp(18)).coerceAtLeast(dp(270)).coerceAtMost(metrics.widthPixels)
-        val maxHeight = (metrics.heightPixels - dp(28)).coerceAtLeast(dp(300))
+        val maxWidth = (metrics.widthPixels - dp(16)).coerceAtLeast(dp(280))
+        val maxHeight = (metrics.heightPixels - dp(42)).coerceAtLeast(dp(360))
+        val width = (metrics.widthPixels * preferences.panelWidthPercent / 100)
+            .coerceIn(dp(280).coerceAtMost(maxWidth), maxWidth)
         val height = (metrics.heightPixels * preferences.panelHeightPercent / 100)
-            .coerceIn(dp(300).coerceAtMost(maxHeight), maxHeight)
+            .coerceIn(dp(360).coerceAtMost(maxHeight), maxHeight)
+        val initialX = if (preferences.panelX >= 0) preferences.panelX else ((metrics.widthPixels - width) / 2).coerceAtLeast(0)
+        val initialY = if (preferences.panelY >= 0) preferences.panelY else ((metrics.heightPixels - height) / 2).coerceAtLeast(dp(12))
         val params = WindowManager.LayoutParams(
             width,
             height,
@@ -97,7 +112,9 @@ class WorkspaceOverlay(
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.TOP or Gravity.START
+            x = initialX
+            y = initialY
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
 
@@ -136,11 +153,67 @@ class WorkspaceOverlay(
         val view = root ?: return
         val params = windowParams ?: return
         val metrics = context.resources.displayMetrics
-        params.width = (metrics.widthPixels - dp(18)).coerceAtLeast(dp(270)).coerceAtMost(metrics.widthPixels)
-        val maxHeight = (metrics.heightPixels - dp(28)).coerceAtLeast(dp(300))
+        val maxWidth = (metrics.widthPixels - dp(16)).coerceAtLeast(dp(280))
+        val maxHeight = (metrics.heightPixels - dp(42)).coerceAtLeast(dp(360))
+        params.width = (metrics.widthPixels * preferences.panelWidthPercent / 100)
+            .coerceIn(dp(280).coerceAtMost(maxWidth), maxWidth)
         params.height = (metrics.heightPixels * preferences.panelHeightPercent / 100)
-            .coerceIn(dp(300).coerceAtMost(maxHeight), maxHeight)
+            .coerceIn(dp(360).coerceAtMost(maxHeight), maxHeight)
+        params.x = params.x.coerceIn(0, (metrics.widthPixels - params.width).coerceAtLeast(0))
+        params.y = params.y.coerceIn(0, (metrics.heightPixels - params.height).coerceAtLeast(0))
         runCatching { windowManager.updateViewLayout(view, params) }
+    }
+
+    /** Drag dari bilah atas dan ubah ukuran dari sudut kanan bawah. */
+    private fun handleWindowTouch(event: MotionEvent): Boolean {
+        val params = windowParams ?: return false
+        val view = root ?: return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val edge = dp(34)
+                val topBar = dp(62)
+                gestureMode = when {
+                    event.x >= view.width - edge && event.y >= view.height - edge -> 2
+                    event.y <= topBar && event.x >= dp(104) && event.x <= view.width - dp(104) -> 1
+                    else -> 0
+                }
+                if (gestureMode == 0) return false
+                gestureRawX = event.rawX
+                gestureRawY = event.rawY
+                gestureX = params.x
+                gestureY = params.y
+                gestureWidth = params.width
+                gestureHeight = params.height
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (gestureMode == 0) return false
+                val dx = (event.rawX - gestureRawX).toInt()
+                val dy = (event.rawY - gestureRawY).toInt()
+                val metrics = context.resources.displayMetrics
+                if (gestureMode == 1) {
+                    params.x = (gestureX + dx).coerceIn(0, (metrics.widthPixels - params.width).coerceAtLeast(0))
+                    params.y = (gestureY + dy).coerceIn(0, (metrics.heightPixels - params.height).coerceAtLeast(0))
+                } else {
+                    val minWidth = dp(280).coerceAtMost(metrics.widthPixels)
+                    val minHeight = dp(360).coerceAtMost(metrics.heightPixels)
+                    params.width = (gestureWidth + dx).coerceIn(minWidth, (metrics.widthPixels - params.x).coerceAtLeast(minWidth))
+                    params.height = (gestureHeight + dy).coerceIn(minHeight, (metrics.heightPixels - params.y).coerceAtLeast(minHeight))
+                }
+                runCatching { windowManager.updateViewLayout(view, params) }
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (gestureMode == 0) return false
+                preferences.panelX = params.x
+                preferences.panelY = params.y
+                preferences.panelWidthPercent = (params.width * 100 / context.resources.displayMetrics.widthPixels).coerceIn(55, 100)
+                preferences.panelHeightPercent = (params.height * 100 / context.resources.displayMetrics.heightPixels).coerceIn(45, 96)
+                gestureMode = 0
+                return true
+            }
+        }
+        return gestureMode != 0
     }
 
     fun close() {

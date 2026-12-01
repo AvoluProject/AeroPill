@@ -1,11 +1,12 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -Eeuo pipefail
 
-# AeroWind (AeroPill): push source ke repo yang benar, pantau Actions, unduh APK.
+# AeroWind Mega: sync source ke repo yang benar, pantau Actions, unduh APK.
 REPO="AvoluProject/AeroPill"
 REMOTE="https://github.com/${REPO}.git"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
+WORK_DIR="$HOME/.cache/aerowind-mega-deploy"
+REPO_DIR="$WORK_DIR/repo"
 
 info() { printf '\n\033[1;36m[AeroWind]\033[0m %s\n' "$*"; }
 warn() { printf '\n\033[1;33m[Info]\033[0m %s\n' "$*"; }
@@ -20,6 +21,10 @@ fi
 if ! command -v gh >/dev/null 2>&1; then
   info "Memasang GitHub CLI untuk memantau build dan mengunduh APK..."
   pkg install gh -y || fail "GitHub CLI gagal dipasang. Coba: pkg install gh -y"
+fi
+if ! command -v rsync >/dev/null 2>&1; then
+  info "Memasang rsync untuk sinkronisasi source yang aman..."
+  pkg install rsync -y || fail "rsync gagal dipasang. Coba: pkg install rsync -y"
 fi
 
 if ! gh auth status >/dev/null 2>&1; then
@@ -71,31 +76,29 @@ else
   info "Kunci tanda tangan tetap sudah tersedia di GitHub Secrets."
 fi
 
-if [ ! -d .git ]; then
-  info "Menyiapkan Git di folder AeroWind..."
-  git init -b main
+# Always build from a fresh clone so an existing remote history is preserved.
+# Source is copied into that clone; no force-push and no destructive reset of remote history.
+mkdir -p "$WORK_DIR"
+rm -rf "$REPO_DIR"
+info "Mengambil repository tujuan: ${REPO}..."
+git clone "$REMOTE" "$REPO_DIR" || fail "Tidak bisa meng-clone ${REPO}. Periksa akses repo dan login GitHub."
+if git -C "$REPO_DIR" show-ref --verify --quiet refs/remotes/origin/main; then
+  git -C "$REPO_DIR" checkout -B main origin/main
+else
+  git -C "$REPO_DIR" checkout -B main
 fi
 
-git branch -M main
+info "Menyinkronkan source AeroWind Mega ke clone..."
+rsync -a --delete --exclude='.git/' "$ROOT/" "$REPO_DIR/"
+cd "$REPO_DIR"
 git config user.name "AeroWind Builder"
-if ! git config user.email >/dev/null 2>&1; then
-  git config user.email "aerowind@users.noreply.github.com"
-fi
-
-if git remote get-url origin >/dev/null 2>&1; then
-  git remote set-url origin "$REMOTE"
-else
-  git remote add origin "$REMOTE"
-fi
-
-info "Target upload: ${REPO}"
-info "Memeriksa perubahan source..."
+git config user.email "aerowind@users.noreply.github.com"
 git add -A
-if ! git diff --cached --quiet; then
-  git commit -m "AeroWind 0.2.0-alpha01: modular workspace upgrade"
-else
-  warn "Tidak ada perubahan baru untuk di-commit."
+if git diff --cached --quiet; then
+  warn "Source sudah identik dengan branch main. Tidak ada commit/build baru yang perlu dibuat."
+  exit 0
 fi
+git commit -m "AeroWind 0.3.0 Mega: floating modes and scientific keypad"
 
 COMMIT="$(git rev-parse HEAD)"
 info "Mengirim source ke ${REPO}..."

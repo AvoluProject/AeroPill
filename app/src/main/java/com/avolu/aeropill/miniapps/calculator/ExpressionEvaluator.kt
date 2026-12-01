@@ -1,6 +1,14 @@
 package com.avolu.aeropill.miniapps.calculator
 
 import kotlin.math.pow
+import kotlin.math.sqrt
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.tan
+import kotlin.math.ln
+import kotlin.math.log10
+import kotlin.math.abs
+import kotlin.math.PI
 
 /** Small arithmetic parser. It never evaluates user input as Kotlin or JavaScript. */
 object ExpressionEvaluator {
@@ -79,6 +87,29 @@ object ExpressionEvaluator {
                 val value = expression()
                 skipSpaces()
                 require(take(')')) { "Kurung tutup belum ada" }
+                return value
+            }
+            if (!atEnd() && source[index].isLetter()) {
+                val startName = index
+                while (!atEnd() && source[index].isLetter()) index++
+                val name = source.substring(startName, index).lowercase()
+                if (name == "pi") return PI
+                skipSpaces()
+                require(take('(')) { "Fungsi $name perlu tanda kurung" }
+                val argument = expression()
+                skipSpaces()
+                require(take(')')) { "Kurung tutup belum ada" }
+                val value = when (name) {
+                    "sqrt" -> { require(argument >= 0.0) { "Akar negatif tidak valid" }; sqrt(argument) }
+                    "sin" -> sin(Math.toRadians(argument))
+                    "cos" -> cos(Math.toRadians(argument))
+                    "tan" -> tan(Math.toRadians(argument))
+                    "ln" -> { require(argument > 0.0) { "ln hanya untuk angka positif" }; ln(argument) }
+                    "log" -> { require(argument > 0.0) { "log hanya untuk angka positif" }; log10(argument) }
+                    "abs" -> abs(argument)
+                    else -> error("Fungsi tidak dikenal: $name")
+                }
+                require(value.isFinite()) { "Hasil tidak valid" }
                 return value
             }
             val start = index

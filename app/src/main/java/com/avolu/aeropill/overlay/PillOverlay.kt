@@ -42,25 +42,35 @@ class PillOverlay(
             scheduleCollapse()
             return
         }
+        val mode = preferences.floatingMode
         val view = FrameLayout(context).apply {
-            background = UiKit.rounded(0xF20D111B.toInt(), 30, 0x665F6B85, 1, context)
+            background = when (mode) {
+                "BUBBLE" -> UiKit.rounded(0xF20D111B.toInt(), 50, 0x665F6B85, 1, context)
+                "SIDE" -> UiKit.rounded(0xF20D111B.toInt(), 18, 0x665F6B85, 1, context)
+                "ISLAND" -> UiKit.rounded(0xF20D111B.toInt(), 40, 0x665F6B85, 1, context)
+                "COMPACT" -> UiKit.rounded(0xF20D111B.toInt(), 22, 0x665F6B85, 1, context)
+                else -> UiKit.rounded(0xF20D111B.toInt(), 30, 0x665F6B85, 1, context)
+            }
             elevation = UiKit.dp(context, 12).toFloat()
-            contentDescription = "AeroWind floating pill"
+            alpha = preferences.floatingOpacity / 100f
+            contentDescription = "AeroWind floating ${mode.lowercase()}"
         }
-        val text = UiKit.text(context, "●  AeroWind", 13f, Color.WHITE, true).apply {
+        val text = UiKit.text(context, when (mode) { "BUBBLE" -> "✦"; "SIDE" -> "Aero"; "COMPACT" -> "● Aero"; else -> "●  AeroWind" }, 13f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
+            if (mode == "SIDE") rotation = -90f
         }
         view.addView(text, FrameLayout.LayoutParams(-1, -1))
         label = text
         val width = expandedWidth()
+        val height = floatingHeight()
         val metrics = context.resources.displayMetrics
         val savedX = preferences.pillX
         val savedY = preferences.pillY
-        val maxSavedY = (metrics.heightPixels - UiKit.dp(context, 46)).coerceAtLeast(UiKit.dp(context, 8))
+        val maxSavedY = (metrics.heightPixels - height).coerceAtLeast(UiKit.dp(context, 8))
         val windowParams = WindowManager.LayoutParams(
             width,
-            UiKit.dp(context, 46),
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            height,
+            OverlayWindowType.resolve(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -70,7 +80,11 @@ class PillOverlay(
         }
         view.setOnTouchListener { _, event -> handleTouch(view, windowParams, event) }
         try {
+            view.alpha = 0f
+            view.scaleX = 0.86f
+            view.scaleY = 0.86f
             windowManager.addView(view, windowParams)
+            view.animate().alpha(preferences.floatingOpacity / 100f).scaleX(1f).scaleY(1f).setDuration(260).start()
             root = view
             params = windowParams
             collapsed = false
@@ -99,7 +113,7 @@ class PillOverlay(
                 if (dragging) {
                     val metrics = context.resources.displayMetrics
                     windowParams.x = (originX + dx).coerceIn(0, (metrics.widthPixels - windowParams.width).coerceAtLeast(0))
-                    val maxY = (metrics.heightPixels - UiKit.dp(context, 46)).coerceAtLeast(UiKit.dp(context, 8))
+                    val maxY = (metrics.heightPixels - windowParams.height).coerceAtLeast(UiKit.dp(context, 8))
                     windowParams.y = (originY + dy).coerceIn(UiKit.dp(context, 8), maxY)
                     runCatching { windowManager.updateViewLayout(view, windowParams) }
                 }
@@ -133,21 +147,57 @@ class PillOverlay(
     }
 
     fun applyPreferences() {
-        label?.setTextColor(Color.WHITE)
-        root?.background = UiKit.rounded(0xF20D111B.toInt(), 30, 0x665F6B85, 1, context)
+        val view = root ?: return
+        val p = params ?: return
+        val mode = preferences.floatingMode
+        p.width = if (collapsed) collapsedWidth() else expandedWidth()
+        p.height = floatingHeight()
+        view.alpha = preferences.floatingOpacity / 100f
+        view.background = when (mode) {
+            "BUBBLE" -> UiKit.rounded(0xF20D111B.toInt(), 50, 0x665F6B85, 1, context)
+            "SIDE" -> UiKit.rounded(0xF20D111B.toInt(), 18, 0x665F6B85, 1, context)
+            "ISLAND" -> UiKit.rounded(0xF20D111B.toInt(), 40, 0x665F6B85, 1, context)
+            "COMPACT" -> UiKit.rounded(0xF20D111B.toInt(), 22, 0x665F6B85, 1, context)
+            else -> UiKit.rounded(0xF20D111B.toInt(), 30, 0x665F6B85, 1, context)
+        }
+        label?.apply {
+            text = if (collapsed || mode == "BUBBLE") "✦" else when (mode) { "SIDE" -> "Aero"; "COMPACT" -> "● Aero"; else -> "●  AeroWind" }
+            rotation = if (mode == "SIDE") -90f else 0f
+        }
+        runCatching { windowManager.updateViewLayout(view, p) }
         scheduleCollapse()
     }
 
-    private fun expandedWidth(): Int = UiKit.dp(context, 154)
-    private fun collapsedWidth(): Int = UiKit.dp(context, 52)
+    private fun expandedWidth(): Int {
+        val scale = preferences.floatingScale / 100f
+        val base = when (preferences.floatingMode) { "BUBBLE" -> 54; "SIDE" -> 48; "ISLAND" -> 188; "COMPACT" -> 104; else -> 154 }
+        return UiKit.dp(context, base * scale)
+    }
+    private fun collapsedWidth(): Int {
+        val scale = preferences.floatingScale / 100f
+        return UiKit.dp(context, (if (preferences.floatingMode == "SIDE") 42 else 52) * scale)
+    }
+    private fun floatingHeight(): Int {
+        val scale = preferences.floatingScale / 100f
+        val base = when (preferences.floatingMode) { "SIDE" -> 112; "BUBBLE" -> 54; else -> 46 }
+        return UiKit.dp(context, base * scale)
+    }
 
     private fun setCollapsed(value: Boolean) {
         val view = root ?: return
         val windowParams = params ?: return
         collapsed = value
         windowParams.width = if (value) collapsedWidth() else expandedWidth()
-        label?.text = if (value) "●" else "●  AeroWind"
+        val mode = preferences.floatingMode
+        label?.text = if (value) { if (mode == "BUBBLE") "✦" else "●" } else when (mode) {
+            "BUBBLE" -> "✦"
+            "SIDE" -> "Aero"
+            "COMPACT" -> "● Aero"
+            else -> "●  AeroWind"
+        }
+        label?.rotation = if (mode == "SIDE") -90f else 0f
         label?.textSize = if (value) 17f else 13f
+        view.animate().scaleX(if (value) 0.94f else 1f).scaleY(if (value) 0.94f else 1f).setDuration(180).start()
         val maxX = (context.resources.displayMetrics.widthPixels - windowParams.width).coerceAtLeast(0)
         windowParams.x = windowParams.x.coerceIn(0, maxX)
         runCatching { windowManager.updateViewLayout(view, windowParams) }
@@ -164,7 +214,7 @@ class PillOverlay(
 
     private fun scheduleCollapse() {
         handler.removeCallbacks(collapseTask)
-        if (!workspaceVisible && root != null) {
+        if (!workspaceVisible && root != null && preferences.floatingAutoHide) {
             val delay = preferences.autoHideSeconds.coerceIn(AeroConstants.AUTO_HIDE_MIN_SECONDS, AeroConstants.AUTO_HIDE_MAX_SECONDS) * 1000L
             handler.postDelayed(collapseTask, delay)
         }

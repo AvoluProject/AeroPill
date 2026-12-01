@@ -79,7 +79,7 @@ class WorkspaceOverlay(
         val params = WindowManager.LayoutParams(
             width,
             height,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            OverlayWindowType.resolve(),
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -88,7 +88,10 @@ class WorkspaceOverlay(
         }
 
         return try {
+            container.alpha = 0f
+            container.translationY = UiKit.dp(context, 18).toFloat()
             windowManager.addView(container, params)
+            container.animate().alpha(1f).translationY(0f).setDuration(240).start()
             root = container
             content = frame
             windowParams = params
@@ -115,7 +118,10 @@ class WorkspaceOverlay(
         val screen = screens.getOrPut(tab) { factory.create(tab) }
         (screen.view.parent as? android.view.ViewGroup)?.removeView(screen.view)
         frame.removeAllViews()
+        screen.view.alpha = 0f
+        screen.view.translationY = UiKit.dp(context, 8).toFloat()
         frame.addView(screen.view, FrameLayout.LayoutParams(-1, -1))
+        screen.view.animate().alpha(1f).translationY(0f).setDuration(180).start()
         activeScreen = screen
         screen.onShown()
         updateTabSelection()

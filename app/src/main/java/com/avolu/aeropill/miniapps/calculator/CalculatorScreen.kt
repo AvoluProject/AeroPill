@@ -35,6 +35,43 @@ class CalculatorScreen(private val context: Context) : MiniAppScreen {
             result.setTextColor(UiKit.MUTED)
         }, LinearLayout.LayoutParams(0, UiKit.dp(context, 46), 1f).apply { leftMargin = UiKit.dp(context, 8) })
         root.addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = UiKit.dp(context, 8) })
+        root.addView(UiKit.text(context, "KEYPAD", 10f, UiKit.MUTED, true).apply {
+            setPadding(UiKit.dp(context, 2), UiKit.dp(context, 18), 0, UiKit.dp(context, 7))
+        })
+        val keypad = UiKit.column(context, 6)
+        val keys = listOf(
+            listOf("C", "⌫", "(", ")"),
+            listOf("7", "8", "9", "÷"),
+            listOf("4", "5", "6", "×"),
+            listOf("1", "2", "3", "−"),
+            listOf("0", ".", "%", "+"),
+            listOf("x²", "√", "π", "="),
+            listOf("sin", "cos", "tan", "log"),
+            listOf("ln", "abs", "^", "")
+        )
+        keys.forEach { line ->
+            val row = UiKit.row(context)
+            line.forEach { key ->
+                row.addView(UiKit.button(context, key, key == "=") {
+                    when (key) {
+                        "C" -> { expression.setText(""); lastResult = ""; result.text = "Hasil akan muncul di sini" }
+                        "⌫" -> { val e = expression.text; if (e.isNotEmpty()) e.delete(e.length - 1, e.length) }
+                        "=" -> calculate()
+                        "x²" -> append("^2")
+                        "^" -> append("^")
+                        "√" -> append("sqrt(")
+                        "π" -> append("pi")
+                        "sin", "cos", "tan", "log", "ln", "abs" -> append("$key(")
+                        "÷" -> append("/")
+                        "×" -> append("*")
+                        "−" -> append("-")
+                        else -> if (key.isNotEmpty()) append(key)
+                    }
+                }, LinearLayout.LayoutParams(0, UiKit.dp(context, 46), 1f).apply { rightMargin = UiKit.dp(context, 5) })
+            }
+            keypad.addView(row)
+        }
+        root.addView(keypad)
         root.addView(UiKit.text(context, "RIWAYAT PERHITUNGAN", 10f, UiKit.MUTED, true).apply {
             setPadding(UiKit.dp(context, 2), UiKit.dp(context, 22), 0, UiKit.dp(context, 8))
         })
@@ -45,6 +82,13 @@ class CalculatorScreen(private val context: Context) : MiniAppScreen {
             outer.addView(wrapper, LinearLayout.LayoutParams(-1, -1))
             outer
         }
+    }
+
+    private fun append(value: String) {
+        val start = expression.selectionStart.coerceAtLeast(0)
+        val end = expression.selectionEnd.coerceAtLeast(start)
+        expression.text.replace(start, end, value)
+        expression.setSelection((start + value.length).coerceAtMost(expression.text.length))
     }
 
     private fun calculate() {

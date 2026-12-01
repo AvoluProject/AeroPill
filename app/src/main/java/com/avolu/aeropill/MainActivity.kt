@@ -101,7 +101,7 @@ class MainActivity : Activity() {
             })
         }
         root.addView(featureCard)
-        root.addView(UiKit.text(this, "AEROWIND 0.2.0-ALPHA01  ·  ANDROID 8.0+", 10f, 0xFF646D7D.toInt(), true).apply {
+        root.addView(UiKit.text(this, "AEROWIND 0.3.0 MEGA  ·  ANDROID 7.0+", 10f, 0xFF646D7D.toInt(), true).apply {
             gravity = Gravity.CENTER
             setPadding(0, UiKit.dp(this@MainActivity, 12), 0, 0)
         })

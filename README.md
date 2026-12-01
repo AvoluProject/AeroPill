@@ -2,13 +2,16 @@
 
 **Awal petualangan.** AeroWind adalah ruang kerja mini Android yang bisa muncul di atas aplikasi lain. AeroPill tetap menjadi nama fondasi dan identitas paket agar pembaruan dapat mempertahankan identitas aplikasi.
 
-## Apa yang baru di 0.2.0 Alpha 01
+## Apa yang baru di 0.3.0 Mega
 
 - Pengelola overlay dipisah dari service utama agar lifecycle lebih terkontrol.
-- Pill bisa digeser, menempel ke tepi layar, menyimpan posisi, dan menyusut otomatis.
+- Floating engine dengan 5 mode: Pill, Bubble, Side, Island, dan Compact.
+- Bentuk bisa digeser, menempel ke tepi, mengingat koordinat terakhir, dan diskalakan 70-140%.
+- Opasitas 0-100%; 0% membuat floating tak terlihat tetapi area sentuh tetap aktif. Auto-hide bisa dimatikan.
+- Animasi masuk, perpindahan tab, dan perubahan ukuran dibuat lebih halus.
 - Workspace punya 9 mini-app yang dibuat internal, bukan jendela dari aplikasi pihak ketiga.
 - Browser WebView dengan navigasi, bookmark, riwayat, dan pengamanan skema URL.
-- Kalkulator memakai parser ekspresi sendiri, bukan `eval`, dengan prioritas operator, tanda kurung, pangkat, dan modulus.
+- Kalkulator punya keypad penuh dan mode scientific: sin/cos/tan, log/ln, sqrt, abs, pi, pangkat, persen, dan tanda kurung. Parser aman, tanpa `eval`.
 - Catatan mendukung banyak dokumen dan simpan otomatis lokal.
 - Timer fokus menyimpan waktu akhir agar bisa dipulihkan setelah service dibuat ulang; stopwatch menyimpan waktu dasar dan putaran.
 - Konverter satuan untuk panjang, massa, volume, suhu, data, dan waktu.
@@ -26,27 +29,27 @@
 | Konversi | Panjang, massa, volume, suhu, data desimal/biner, waktu |
 | Klip | Tempel dan salin teks secara manual |
 | Teks | Huruf besar/kecil, judul, rapikan spasi, balik teks, hitung kata |
-| Setelan | Auto-hide, edge snap, haptics, tinggi panel |
+| Setelan | 5 gaya floating, opasitas 0-100%, skala, auto-hide, edge snap, haptics, tinggi panel |
 | Sistem | Izin, versi Android, memori proses, log diagnostik |
 
 ## Teknologi dan kompatibilitas
 
-- Android 8.0 (API 26) ke atas.
+- Android 7.0 (API 24) ke atas.
 - Kotlin + Android Views, tanpa pustaka runtime pihak ketiga.
 - Android Gradle Plugin 8.7.3, Gradle 8.9, JDK 17.
 - `applicationId` dipertahankan sebagai `com.avolu.aeropill` agar identitas paket tetap.
 - `targetSdk` 34 untuk menjaga perilaku tata letak sistem tetap konsisten sambil menyiapkan penanganan inset layar penuh.
 - Build debug memakai kunci pengembangan tetap dari GitHub Secrets setelah dikonfigurasi; tanpa secret, Gradle memakai kunci debug bawaan.
-- `versionCode` 2, `versionName` `0.2.0-alpha01`.
+- `versionCode` 3, `versionName` `0.3.0-mega`.
 - Build debug memakai suffix `.debug`, sehingga APK debug berdampingan dengan versi release yang mungkin sudah terpasang.
 
 ## Build lewat Termux + GitHub Actions
 
-1. Ekstrak folder `AeroWind-AeroPill-v0.2.0` ke penyimpanan Download.
+1. Ekstrak folder `AeroWind-Mega-v0.3.0` ke penyimpanan Download.
 2. Jalankan Termux dan masuk ke folder hasil ekstrak:
 
    ```bash
-   cd /storage/emulated/0/Download/AeroWind-AeroPill-v0.2.0
+   cd /storage/emulated/0/Download/AeroWind-Mega-v0.3.0
    bash scripts/deploy.sh
    ```
 
@@ -73,3 +76,10 @@ AeroWind membutuhkan izin **Tampil di atas aplikasi lain** untuk membuat pill da
 ## Struktur proyek
 
 Lihat [`PROJECT_MAP.md`](PROJECT_MAP.md) untuk peta modul dan tanggung jawab setiap bagian.
+
+
+## Mega floating customization
+Open Settings to choose Pill, Bubble, Side, Island, or Compact; adjust opacity (including 0% invisible touch mode), scale, auto-hide, edge snap, and saved placement. Android 7 uses the legacy overlay window type automatically, while Android 8+ uses the modern overlay type.
+
+## Calculator keypad
+The calculator now includes a touch keypad for digits, operators, parentheses, delete, square, square root, pi, equals, and scientific functions. Trigonometric input uses degrees.

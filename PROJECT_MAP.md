@@ -67,3 +67,10 @@ Setiap mini-app memiliki paket sendiri agar kode UI dan logika tidak lagi menump
 - Membuka/menutup workspace berulang kali.
 - Timer tetap berjalan saat berganti tab dan setelah service dibuat ulang.
 - WebView pada koneksi lambat atau ketika halaman gagal dimuat.
+
+
+## Mega Update 0.3.0
+- `data/AeroPreferences.kt`: persistent floating mode, opacity, scale, auto-hide, and tap behavior.
+- `overlay/PillOverlay.kt`: adaptive pill/bubble/side geometry and alpha.
+- `miniapps/settings/SettingsScreen.kt`: live floating customization controls.
+- `miniapps/calculator/CalculatorScreen.kt`: on-screen keypad and quick math actions.

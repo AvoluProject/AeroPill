@@ -35,6 +35,29 @@ class AeroPreferences(context: Context) {
         get() = prefs.getInt("pill_y", -1)
         set(value) = prefs.edit().putInt("pill_y", value).apply()
 
+
+    var floatingMode: String
+        get() = prefs.getString("floating_mode", "PILL") ?: "PILL"
+        set(value) = prefs.edit().putString("floating_mode", value.coerceInMode()).apply()
+
+    var floatingOpacity: Int
+        get() = prefs.getInt("floating_opacity", 96).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt("floating_opacity", value.coerceIn(0, 100)).apply()
+
+    var floatingScale: Int
+        get() = prefs.getInt("floating_scale", 100).coerceIn(70, 140)
+        set(value) = prefs.edit().putInt("floating_scale", value.coerceIn(70, 140)).apply()
+
+    var tapOpensLastPosition: Boolean
+        get() = prefs.getBoolean("tap_last_position", true)
+        set(value) = prefs.edit().putBoolean("tap_last_position", value).apply()
+
+    var floatingAutoHide: Boolean
+        get() = prefs.getBoolean("floating_auto_hide", true)
+        set(value) = prefs.edit().putBoolean("floating_auto_hide", value).apply()
+
+    private fun String.coerceInMode(): String = if (this in setOf("PILL", "BUBBLE", "SIDE", "ISLAND", "COMPACT")) this else "PILL"
+
     var lastTab: String
         get() = prefs.getString("last_tab", "BROWSER") ?: "BROWSER"
         set(value) = prefs.edit().putString("last_tab", value).apply()

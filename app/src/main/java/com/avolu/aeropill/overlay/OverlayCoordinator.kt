@@ -12,7 +12,10 @@ class OverlayCoordinator(private val context: Context) {
     private val preferences = AeroPreferences(context)
     private val focusTimer = FocusTimerController(context)
     private val stopwatch = StopwatchController(context)
-    private val pill = PillOverlay(context, preferences) { toggleWorkspace() }
+    private val pill = PillOverlay(context, preferences) {
+        if (!preferences.tapOpensLastPosition && !workspace.isShowing()) preferences.lastTab = "BROWSER"
+        toggleWorkspace()
+    }
     private lateinit var workspace: WorkspaceOverlay
 
     init {

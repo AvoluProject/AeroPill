@@ -45,11 +45,11 @@ class MainActivity : Activity() {
         val root = UiKit.column(this, 22)
         root.setPadding(UiKit.dp(this, 22), UiKit.dp(this, 28), UiKit.dp(this, 22), UiKit.dp(this, 28))
         root.addView(UiKit.text(this, "AEROWIND  /  AEROPILL", 11f, UiKit.accent(this), true))
-        root.addView(UiKit.text(this, "Ruang kecil.\nBanyak kemungkinan.", 31f, Color.WHITE, true).apply {
+        root.addView(UiKit.text(this, "Satu workspace.\nBanyak kemungkinan.", 31f, Color.WHITE, true).apply {
             setPadding(0, UiKit.dp(this@MainActivity, 12), 0, UiKit.dp(this@MainActivity, 8))
         })
         root.addView(UiKit.text(this,
-            "Workspace mengambang dengan mini browser, kalkulator, catatan, timer, konverter, papan klip, dan alat teks.",
+            "Workspace mengambang dengan dashboard CSS, task board, planner, notes, focus room, web space, kalkulator, converter, dan text studio.",
             14f, UiKit.MUTED))
 
         val preview = UiKit.card(this).apply {
@@ -61,7 +61,7 @@ class MainActivity : Activity() {
             background = UiKit.rounded(0xFF07090E.toInt(), 30, 0x665F6B85, 1, this@MainActivity)
             setPadding(UiKit.dp(this@MainActivity, 18), UiKit.dp(this@MainActivity, 15), UiKit.dp(this@MainActivity, 18), UiKit.dp(this@MainActivity, 15))
         }, LinearLayout.LayoutParams(-1, -2))
-        preview.addView(UiKit.text(this, "AUTO-HIDE  ·  EDGE SNAP  ·  MINI WORKSPACE", 9f, UiKit.MUTED, true).apply {
+        preview.addView(UiKit.text(this, "RESPONSIVE UI  ·  LOCAL WORKSPACE  ·  QUICK TOOLS", 9f, UiKit.MUTED, true).apply {
             gravity = Gravity.CENTER
             setPadding(0, UiKit.dp(this@MainActivity, 15), 0, 0)
         })
@@ -76,9 +76,9 @@ class MainActivity : Activity() {
         root.addView(permissionCard)
 
         val workspace = UiKit.card(this)
-        workspace.addView(UiKit.text(this, "Mulai petualangan", 17f, Color.WHITE, true))
+        workspace.addView(UiKit.text(this, "Mulai workspace", 17f, Color.WHITE, true))
         workspace.addView(UiKit.text(this,
-            "Pill akan muncul di atas aplikasi lain. Seret untuk memindahkan, ketuk handle untuk membuka, lalu pilih mini-app.",
+            "Floating handle akan muncul di atas aplikasi lain. Seret untuk memindahkan, ketuk handle untuk membuka workspace, lalu jelajahi modul lewat sidebar.",
             13f, UiKit.MUTED).apply { setPadding(0, UiKit.dp(this@MainActivity, 8), 0, UiKit.dp(this@MainActivity, 14)) })
         workspace.addView(UiKit.button(this, "Jalankan AeroWind", true) { startAeroWind() })
         workspace.addView(UiKit.button(this, "Hentikan AeroWind", false) { stopAeroWind() },
@@ -86,22 +86,22 @@ class MainActivity : Activity() {
         root.addView(workspace)
 
         val featureCard = UiKit.card(this)
-        featureCard.addView(UiKit.text(this, "Isi workspace", 17f, Color.WHITE, true))
+        featureCard.addView(UiKit.text(this, "AeroWind 2.0.0 workspace", 17f, Color.WHITE, true))
         listOf(
-            "Browser dengan bookmark dan riwayat",
-            "Kalkulator ekspresi dengan parser aman dan riwayat sesi",
-            "Catatan multi-dokumen dengan simpan otomatis",
-            "Timer fokus yang bisa dipulihkan dan stopwatch berputaran",
-            "Konverter panjang, massa, volume, suhu, data, dan waktu",
-            "Papan klip manual dan peralatan transformasi teks",
-            "Pengaturan pill, diagnostik, dan log kejadian"
+            "Web space dengan pencarian dan daftar tautan tersimpan",
+            "Kalkulator ekspresi dengan parser aman",
+            "Notes multi-dokumen dengan autosave lokal",
+            "Focus room, Pomodoro timer, dan stopwatch",
+            "Converter panjang, massa, suhu, dan penyimpanan digital",
+            "Clipboard shelf dan Text Studio",
+            "Task board, planner, pengaturan pill, dan diagnostics"
         ).forEach { item ->
             featureCard.addView(UiKit.text(this, "•  $item", 12f, UiKit.MUTED).apply {
                 setPadding(0, UiKit.dp(this@MainActivity, 7), 0, 0)
             })
         }
         root.addView(featureCard)
-        root.addView(UiKit.text(this, "AEROWIND 0.3.0 MEGA  ·  ANDROID 7.0+", 10f, 0xFF646D7D.toInt(), true).apply {
+        root.addView(UiKit.text(this, "AEROWIND 2.0.0  ·  ANDROID 7.0+", 10f, 0xFF646D7D.toInt(), true).apply {
             gravity = Gravity.CENTER
             setPadding(0, UiKit.dp(this@MainActivity, 12), 0, 0)
         })

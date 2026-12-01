@@ -1,36 +1,23 @@
 package com.avolu.aeropill.overlay
 
 import android.content.Context
-import com.avolu.aeropill.core.FocusTimerController
-import com.avolu.aeropill.core.StopwatchController
 import com.avolu.aeropill.data.AeroPreferences
-import com.avolu.aeropill.data.BrowserRepository
-import com.avolu.aeropill.data.NotesRepository
-import com.avolu.aeropill.workspace.MiniAppFactory
 
 class OverlayCoordinator(private val context: Context) {
     private val preferences = AeroPreferences(context)
-    private val focusTimer = FocusTimerController(context)
-    private val stopwatch = StopwatchController(context)
+    private lateinit var workspace: WorkspaceOverlay
     private val pill = PillOverlay(context, preferences) {
         if (!preferences.tapOpensLastPosition && !workspace.isShowing()) preferences.lastTab = "BROWSER"
         toggleWorkspace()
     }
-    private lateinit var workspace: WorkspaceOverlay
 
     init {
-        val factory = MiniAppFactory(
+        workspace = WorkspaceOverlay(
             context = context,
             preferences = preferences,
-            browserRepository = BrowserRepository(context),
-            notesRepository = NotesRepository(context),
-            focusTimer = focusTimer,
-            stopwatch = stopwatch,
-            onSettingsChanged = { pill.applyPreferences(); if (::workspace.isInitialized) workspace.applyPreferences() }
+            onSettingsChanged = { pill.applyPreferences() },
+            onClosed = { pill.setWorkspaceVisible(false) }
         )
-        workspace = WorkspaceOverlay(context, preferences, factory) {
-            pill.setWorkspaceVisible(false)
-        }
     }
 
     fun start() = pill.show()
@@ -48,6 +35,5 @@ class OverlayCoordinator(private val context: Context) {
     fun destroy() {
         workspace.destroy()
         pill.destroy()
-        focusTimer.dispose()
     }
 }

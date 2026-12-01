@@ -50,6 +50,9 @@ jobs:
             echo "Run scripts/deploy.sh once from Termux to configure a stable update key."
           fi
 
+      - name: Verify local web workspace assets
+        run: bash scripts/verify-web-assets.sh
+
       - name: Validate Gradle configuration
         run: gradle --version
 

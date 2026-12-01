@@ -1,76 +1,67 @@
-# Peta Arsitektur AeroWind
+# AeroWind 2.0.0 Project Map
 
 ```text
 MainActivity
   └── AeroPillService (foreground service)
         └── OverlayCoordinator
-              ├── PillOverlay
-              └── WorkspaceOverlay
-                    └── MiniAppFactory
-                          ├── BrowserScreen
-                          ├── CalculatorScreen
-                          ├── NotesScreen
-                          ├── TimeScreen
-                          ├── ConverterScreen
-                          ├── ClipboardScreen
-                          ├── TextToolsScreen
-                          ├── SettingsScreen
-                          └── DiagnosticsScreen
+              ├── PillOverlay (native Kotlin)
+              └── WorkspaceOverlay (native WebView host)
+                    ├── NativeBridge
+                    └── assets/aerowind/
+                          ├── index.html
+                          ├── styles.css
+                          └── app.js
 ```
 
-## Lapisan utama
+## Native layer
 
-### `core/`
-- `AeroConstants`: nama aksi, channel notifikasi, dan batas pengaturan.
-- `AeroWindLogger`: log kejadian lokal dengan jumlah entri terbatas.
-- `FocusTimerController`: mesin timer dan pemulihan waktu berjalan.
-- `StopwatchController`: stopwatch berbasis elapsed realtime dan data putaran.
-- `TimeFormat`: format waktu dan tanggal.
+- `overlay/AeroPillService.kt`: foreground service entry point.
+- `overlay/OverlayCoordinator.kt`: owns the floating handle and workspace lifecycle.
+- `overlay/PillOverlay.kt`: native floating handle, touch gestures, saved placement, edge snap and auto-hide.
+- `overlay/WorkspaceOverlay.kt`: full-size floating WebView window, WebView hardening, safe external URL routing, JavaScript bridge, clipboard and share sheet.
+- `data/AeroPreferences.kt`: persistent native pill and panel preferences.
+- `core/`: retained utility and legacy controller classes from the 0.3.x architecture.
 
-### `data/`
-- `AeroPreferences`: pengaturan overlay, posisi pill, tab terakhir, dan status timer.
-- `NotesRepository`: CRUD catatan dengan penyimpanan JSON lokal.
-- `BrowserRepository`: bookmark dan riwayat browser.
+## Web workspace
 
-### `overlay/`
-- `AeroPillService`: pintu masuk foreground service. Tidak membangun semua UI sendiri.
-- `OverlayPermissionGate`: pemeriksaan izin overlay.
-- `NotificationFactory`: channel, notification, dan aksi berhenti.
-- `OverlayCoordinator`: menghubungkan pill dan workspace.
-- `PillOverlay`: window pill, drag, snap, collapse, dan penyimpanan posisi.
-- `WorkspaceOverlay`: lifecycle window workspace, tab, dan cache mini-app.
+- `assets/aerowind/index.html`: application shell, navigation and modal/toast hosts.
+- `assets/aerowind/styles.css`: responsive tokens, components, pages, interactions, dark theme and compact-screen layouts.
+- `assets/aerowind/app.js`: local state, route renderer, notes, tasks, events, focus timer, stopwatch, converters, text transforms, clipboard shelf, browser handoff, appearance and backup.
+- `assets/aerowind/calculator.js`: arithmetic/scientific expression parser with strict token consumption and no dynamic code execution.
 
-### `workspace/`
-- `WorkspaceTab`: daftar tab mini-app.
-- `MiniAppScreen`: kontrak lifecycle mini-app.
-- `MiniAppFactory`: pembuatan mini-app secara terpisah.
+## JavaScript bridge contract
 
-### `miniapps/`
-Setiap mini-app memiliki paket sendiri agar kode UI dan logika tidak lagi menumpuk di service overlay.
+| Method | Purpose |
+|---|---|
+| `closeWorkspace()` | Close the floating workspace window |
+| `openExternal(url)` | Open only HTTP/HTTPS URLs in Android browser |
+| `copyText(text)` | Explicit copy action to Android clipboard |
+| `shareText(title, text)` | Open Android share sheet for text/JSON backup |
+| `getDeviceInfo()` | Return device/app diagnostics JSON |
+| `getPermissionState()` | Return overlay and notification permission state |
+| `getFloatingMode()` | Return current pill shape |
+| `getFloatingOpacity()` | Return current pill opacity |
+| `getFloatingScale()` | Return current pill scale |
+| `getFloatingAutoHide()` | Return current auto-hide preference |
+| `getEdgeSnapEnabled()` | Return current edge-snap preference |
+| `saveFloatingSettings(json)` | Validate and persist pill options, then refresh native handle |
 
-## Prinsip stabilitas
+## Design and safety notes
 
-1. Service hanya mengatur lifecycle dan foreground notification.
-2. Setiap window memiliki pemilik dan lifecycle attach/detach sendiri.
-3. Operasi `WindowManager` dibungkus penanganan kegagalan agar permission revocation atau token window yang invalid tidak langsung menjatuhkan proses.
-4. WebView diisolasi di `BrowserScreen`, tidak dicampur dengan event loop pill.
-5. Ekspresi kalkulator diproses parser terbatas, bukan eksekusi kode.
-6. Data pengguna disimpan lewat repository lokal dengan batas ukuran.
-7. GitHub Actions menjalankan unit test sebelum artefak APK diunggah.
-8. Kunci tanda tangan pengembangan disimpan sebagai GitHub Secrets, tidak pernah di-commit ke repositori.
+- Workspace assets are bundled locally; the app does not download its frontend at runtime.
+- The bridge does not expose file-system access, arbitrary intents, shell commands, or code execution.
+- External navigation is limited to HTTP and HTTPS.
+- The calculator uses a bounded recursive-descent parser and never evaluates source code.
+- Clipboard access is action-based. No clipboard polling or background collection is implemented.
+- WebView content access and mixed content are disabled; safe browsing is enabled where supported.
 
-## Hal yang perlu diuji di perangkat
+## Device testing checklist
 
-- Rotasi layar ketika pill berada di sisi kanan/kiri.
-- Keyboard saat mengedit catatan dan alamat browser.
-- Mematikan izin overlay dari Setelan ketika service masih berjalan.
-- Membuka/menutup workspace berulang kali.
-- Timer tetap berjalan saat berganti tab dan setelah service dibuat ulang.
-- WebView pada koneksi lambat atau ketika halaman gagal dimuat.
-
-
-## Mega Update 0.3.0
-- `data/AeroPreferences.kt`: persistent floating mode, opacity, scale, auto-hide, and tap behavior.
-- `overlay/PillOverlay.kt`: adaptive pill/bubble/side geometry and alpha.
-- `miniapps/settings/SettingsScreen.kt`: live floating customization controls.
-- `miniapps/calculator/CalculatorScreen.kt`: on-screen keypad and quick math actions.
+1. Test WebView text input and keyboard resizing on a small screen.
+2. Open/close the workspace repeatedly and verify no stale window remains.
+3. Change pill mode, opacity and scale, then verify the native handle updates immediately.
+4. Revoke overlay permission from Android settings while the foreground service is active.
+5. Test task, notes and planner persistence after closing and reopening the workspace.
+6. Test long text, large note bodies and a JSON workspace export.
+7. Test Android 7 legacy overlay behavior and Android 8+ modern overlay behavior.
+8. Confirm that invalid URL schemes are rejected and normal HTTP/HTTPS destinations open externally.

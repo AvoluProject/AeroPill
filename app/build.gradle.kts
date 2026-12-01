@@ -10,14 +10,18 @@ val persistentDebugPassword = providers.environmentVariable("AEROWIND_STORE_PASS
 
 android {
     namespace = "com.avolu.aeropill"
+
+    buildFeatures {
+        buildConfig = true
+    }
     compileSdk = 35
 
     defaultConfig {
         applicationId = "com.avolu.aeropill"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.3.1-mega"
+        versionCode = 200
+        versionName = "2.0.0"
         testInstrumentationRunner = "android.test.InstrumentationTestRunner"
     }
 

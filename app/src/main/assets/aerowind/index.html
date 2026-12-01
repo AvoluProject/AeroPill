@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>AeroWind Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-lockup">
+        <div class="brand-mark"><span>A</span><i></i></div>
+        <div class="brand-copy"><strong>AeroWind</strong><small>PERSONAL WORKSPACE</small></div>
+        <button class="icon-button sidebar-close" onclick="App.toggleSidebar()" aria-label="Tutup menu">×</button>
+      </div>
+      <div class="workspace-switcher">
+        <div class="workspace-avatar">A</div>
+        <div class="workspace-name"><strong>My workspace</strong><small>Personal space</small></div>
+        <span class="switch-chevron">⌄</span>
+      </div>
+      <nav class="nav-list" id="mainNav">
+        <div class="nav-caption">WORKSPACE</div>
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Overview</span><kbd>⌘ 1</kbd></button>
+        <button class="nav-item" data-page="browser"><span class="nav-icon">◎</span><span>Web space</span></button>
+        <button class="nav-item" data-page="notes"><span class="nav-icon">▤</span><span>Notes</span><span class="nav-count" id="noteCount">0</span></button>
+        <button class="nav-item" data-page="tasks"><span class="nav-icon">▦</span><span>Tasks</span><span class="nav-count" id="taskCount">0</span></button>
+        <button class="nav-item" data-page="planner"><span class="nav-icon">▣</span><span>Planner</span></button>
+        <div class="nav-caption nav-caption-spaced">TOOLS</div>
+        <button class="nav-item" data-page="focus"><span class="nav-icon">◷</span><span>Focus room</span></button>
+        <button class="nav-item" data-page="calculator"><span class="nav-icon">＋</span><span>Calculator</span></button>
+        <button class="nav-item" data-page="converter"><span class="nav-icon">⇄</span><span>Converter</span></button>
+        <button class="nav-item" data-page="textlab"><span class="nav-icon">Tt</span><span>Text studio</span></button>
+        <button class="nav-item" data-page="clipboard"><span class="nav-icon">▣</span><span>Clipboard</span></button>
+        <div class="nav-caption nav-caption-spaced">SYSTEM</div>
+        <button class="nav-item" data-page="appearance"><span class="nav-icon">◐</span><span>Appearance</span></button>
+        <button class="nav-item" data-page="system"><span class="nav-icon">⌁</span><span>Diagnostics</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-card"><div class="storage-top"><span>Local-first workspace</span><strong>ON DEVICE</strong></div><small>Your notes and plans stay in this app profile</small></div>
+        <button class="profile-row" data-page="appearance"><div class="profile-avatar">S</div><div><strong>AeroWind User</strong><small>Personal account</small></div><span>•••</span></button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left"><button class="icon-button menu-toggle" onclick="App.toggleSidebar()">☰</button><div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="pageCrumb">Overview</strong></div></div>
+        <div class="topbar-actions">
+          <button class="search-trigger" onclick="App.openCommand()"><span>⌕</span><span>Search anything...</span><kbd>⌘ K</kbd></button>
+          <button class="icon-button theme-toggle" onclick="App.toggleTheme()" title="Ganti tema">◐</button>
+          <button class="icon-button" onclick="App.quickCreate()" title="Buat baru">＋</button>
+          <button class="icon-button close-workspace" onclick="AeroNative.closeWorkspace()" title="Tutup workspace">×</button>
+        </div>
+      </header>
+      <section class="page-scroll" id="pageScroll"><div id="pageContent" class="page-content"></div></section>
+      <footer class="statusbar"><span><i class="online-dot"></i> All systems operational</span><span id="statusClock">--:--</span><span>AeroWind <b>2.0.0</b></span></footer>
+    </main>
+  </div>
+  <div id="modalLayer" class="modal-layer" aria-hidden="true"></div>
+  <div id="toastHost" class="toast-host"></div>
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

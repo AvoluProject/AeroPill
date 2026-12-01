@@ -1,85 +1,107 @@
-# AeroWind (AeroPill)
+# AeroWind 2.0.0
 
-**Awal petualangan.** AeroWind adalah ruang kerja mini Android yang bisa muncul di atas aplikasi lain. AeroPill tetap menjadi nama fondasi dan identitas paket agar pembaruan dapat mempertahankan identitas aplikasi.
+**AeroWind is a local-first floating workspace for Android.** The floating handle and Android window lifecycle stay native in Kotlin. The workspace itself has been rebuilt as a responsive HTML/CSS/JavaScript application hosted inside Android WebView. The result is a much larger product surface with a real design system, modular workspace pages, and local persistence instead of a row of basic mini-app buttons.
 
-## Apa yang baru di 0.3.0 Mega
+## What's new in 2.0.0
 
-- Pengelola overlay dipisah dari service utama agar lifecycle lebih terkontrol.
-- Floating engine dengan 5 mode: Pill, Bubble, Side, Island, dan Compact.
-- Bentuk bisa digeser, menempel ke tepi, mengingat koordinat terakhir, dan diskalakan 70-140%.
-- Opasitas 0-100%; 0% membuat floating tak terlihat tetapi area sentuh tetap aktif. Auto-hide bisa dimatikan.
-- Animasi masuk, perpindahan tab, dan perubahan ukuran dibuat lebih halus.
-- Workspace punya 9 mini-app yang dibuat internal, bukan jendela dari aplikasi pihak ketiga.
-- Browser WebView dengan navigasi, bookmark, riwayat, dan pengamanan skema URL.
-- Kalkulator punya keypad penuh dan mode scientific: sin/cos/tan, log/ln, sqrt, abs, pi, pangkat, persen, dan tanda kurung. Parser aman, tanpa `eval`.
-- Catatan mendukung banyak dokumen dan simpan otomatis lokal.
-- Timer fokus menyimpan waktu akhir agar bisa dipulihkan setelah service dibuat ulang; stopwatch menyimpan waktu dasar dan putaran.
-- Konverter satuan untuk panjang, massa, volume, suhu, data, dan waktu.
-- Papan klip manual, alat transformasi teks, pengaturan overlay, serta diagnostik dan log kejadian.
-- GitHub Actions menjalankan unit test, membangun APK debug, dan mengunggah checksum.
+- Complete workspace redesign: responsive sidebar, command search, status bar, dashboard cards, responsive grids, modal flows, theme support, and subtle motion.
+- HTML/CSS/JavaScript workspace shipped as local Android assets. No remote frontend bundle or CDN is required at runtime.
+- Overview dashboard with task, note, planner and workspace snapshots.
+- Notes library with multi-document editing, autosave, local persistence, delete and copy.
+- Task board with To do, In progress and Completed columns, priority and optional due dates.
+- Planner with event title, date, time, notes and upcoming-event ordering.
+- Focus room with Pomodoro presets, persistent end-time tracking and a stopwatch with saved laps.
+- Scientific calculator with a recursive-descent parser: arithmetic, parentheses, powers, percent, square root, absolute value, π, sin/cos/tan (degrees), log and ln. It does not use `eval` or execute user-provided code.
+- Converter for length, temperature, digital storage, mass, volume and time.
+- Text Studio for case conversion, whitespace cleanup, reverse, unique lines, sorting, word count and character count.
+- Clipboard shelf where users explicitly save snippets. Clipboard is never watched in the background.
+- Web Space with quick search, saved destinations, recent history and safe handoff to the device browser.
+- Appearance controls for light/dark mode, accent colour, floating style, scale, opacity, auto-hide and edge snapping.
+- Diagnostics page for Android, device, app-version and permission information.
+- JSON workspace backup and restore via Android share sheet / pasted JSON.
+- Kotlin bridge is deliberately small: external web navigation, clipboard write, share sheet, device/permission information, floating preferences and workspace close.
 
-## Mini-app
+## Product structure
 
-| Mini-app | Fungsi |
+```text
+Android app
+├── Native floating handle
+│   ├── Drag and edge snap
+│   ├── Auto hide / collapse
+│   └── WindowManager lifecycle
+├── Native workspace host
+│   ├── WebView configuration and safe navigation
+│   ├── JavaScript bridge
+│   └── Overlay sizing / keyboard handling
+└── Local web workspace
+    ├── index.html       App shell and navigation
+    ├── styles.css       Responsive design system
+    └── app.js           Workspace state and feature modules
+```
+
+Legacy Kotlin mini-app screens are retained in this release source for reference and migration safety, but the 2.0 workspace is rendered by the local web application.
+
+## Modules
+
+| Module | Main capabilities |
 |---|---|
-| Web | Browser, tombol kembali/maju/muat ulang, bookmark, riwayat |
-| Hitung | Parser matematika aman, validasi ekspresi, salin hasil |
-| Catatan | Multi-catatan, edit, hapus, simpan otomatis |
-| Waktu | Timer fokus, preset, jeda, lanjut, stopwatch, putaran |
-| Konversi | Panjang, massa, volume, suhu, data desimal/biner, waktu |
-| Klip | Tempel dan salin teks secara manual |
-| Teks | Huruf besar/kecil, judul, rapikan spasi, balik teks, hitung kata |
-| Setelan | 5 gaya floating, opasitas 0-100%, skala, auto-hide, edge snap, haptics, tinggi panel |
-| Sistem | Izin, versi Android, memori proses, log diagnostik |
+| Overview | Workspace snapshots, recent notes, upcoming events, task progress, quick launch |
+| Web Space | Search handoff, saved destinations |
+| Notes | Multiple notes, autosave, copy and delete |
+| Task Board | Three workflow columns, priority, optional due dates |
+| Planner | Event list, date/time ordering and detail text |
+| Focus Room | 25/5/15-minute modes, pause/reset and stopwatch |
+| Calculator | Parentheses, arithmetic, percent, square root and pi |
+| Converter | Length, temperature, storage and mass |
+| Text Studio | Case, title case, cleanup, reverse, unique lines, sorting and stats |
+| Clipboard Shelf | Explicitly saved text snippets |
+| Appearance | Theme, accent, pill mode, opacity, scale, auto-hide and snap |
+| Diagnostics | Android version, model, SDK, ABI, app version and permission state |
 
-## Teknologi dan kompatibilitas
+## Data and privacy
 
-- Android 7.0 (API 24) ke atas.
-- Kotlin + Android Views, tanpa pustaka runtime pihak ketiga.
-- Android Gradle Plugin 8.7.3, Gradle 8.9, JDK 17.
-- `applicationId` dipertahankan sebagai `com.avolu.aeropill` agar identitas paket tetap.
-- `targetSdk` 34 untuk menjaga perilaku tata letak sistem tetap konsisten sambil menyiapkan penanganan inset layar penuh.
-- Build debug memakai kunci pengembangan tetap dari GitHub Secrets setelah dikonfigurasi; tanpa secret, Gradle memakai kunci debug bawaan.
-- `versionCode` 3, `versionName` `0.3.0-mega`.
-- Build debug memakai suffix `.debug`, sehingga APK debug berdampingan dengan versi release yang mungkin sudah terpasang.
+- Notes, tasks, plans, bookmarks, saved snippets, theme and focus timer state are kept in WebView local storage on the device.
+- There is no account, analytics endpoint or remote frontend dependency in this source.
+- Clipboard content is only written when the user presses a copy action. AeroWind does not poll or monitor clipboard changes.
+- Web destinations are opened in the Android browser after validating the URL scheme to HTTP or HTTPS.
+- Workspace export creates a JSON text backup and opens the Android share sheet. Users choose where to send or save it.
+- Reset workspace removes the locally stored workspace collections. It does not clear Android system settings or other apps' data.
 
-## Build lewat Termux + GitHub Actions
+## Compatibility and build
 
-1. Ekstrak folder `AeroWind-Mega-v0.3.0` ke penyimpanan Download.
-2. Jalankan Termux dan masuk ke folder hasil ekstrak:
+- Minimum Android: 7.0 / API 24.
+- Compile SDK: 35.
+- Kotlin + Android WebView; HTML/CSS/JavaScript assets are bundled locally.
+- Android Gradle Plugin: 8.7.3; Gradle: 8.9; JDK: 17.
+- CI also checks JavaScript syntax and runs calculator parser safety/accuracy tests.
+- Application ID remains `com.avolu.aeropill` so a compatible signed release can update the existing install.
+- `versionCode=200`, `versionName=2.0.0`.
+- Debug build has the `.debug` application ID suffix and is intended for testing.
+
+### Build from Termux + GitHub Actions
+
+1. Extract `AeroWind-v2.0.0-source.zip` into Android Download storage.
+2. Open Termux and run:
 
    ```bash
-   cd /storage/emulated/0/Download/AeroWind-Mega-v0.3.0
+   cd /storage/emulated/0/Download/AeroWind-v2.0.0
    bash scripts/deploy.sh
    ```
 
-3. Saat pertama kali, GitHub CLI akan meminta login. Setelah itu skrip mengarahkan `origin` ke **`https://github.com/AvoluProject/AeroPill.git`**, bukan ke repo yang salah.
-4. Pada penggunaan pertama, skrip membuat kunci pengembangan lokal dan menyimpan salinannya ke GitHub Secrets. Kunci privat tidak pernah dimasukkan ke repo publik.
-5. Skrip mengirim source ke branch `main`, memantau GitHub Actions, lalu mengunduh APK ke `Download/AeroWind-APKs`.
+3. The script targets **`AvoluProject/AeroPill`**. It syncs source, commits to `main`, pushes and monitors GitHub Actions.
+4. When CI succeeds, the APK and checksum are downloaded into `Download/AeroWind-2.0.0-APKs`.
 
-Kunci tanda tangan yang tetap membuat APK dari build berikutnya bisa memperbarui instalasi sebelumnya. Karena APK Alpha 01 yang lama dibuat dengan kunci debug sementara, perpindahan pertama ke kunci tetap mungkin memerlukan satu kali hapus-pasang. Setelah itu, pembaruan berikutnya memakai kunci yang sama.
+The deployment script does not force-push. It preserves the repository's remote history and stops if the source cannot be synchronized safely. The build has not been represented as successful until GitHub Actions finishes green.
 
-Skrip tidak melakukan force-push. Kalau repo tujuan ternyata sudah memiliki riwayat yang bertabrakan, proses akan berhenti dengan aman agar source yang ada tidak tertimpa.
+## Permissions
 
-## Izin Android
+- **Display over other apps**: required for the floating handle and workspace.
+- **Internet**: used by the system browser after the user opens a web destination.
+- **Notifications**: requested on Android 13+ for the foreground service experience.
 
-AeroWind membutuhkan izin **Tampil di atas aplikasi lain** untuk membuat pill dan workspace. Izin notifikasi diminta pada Android 13+ untuk pengalaman foreground service yang lebih lengkap. Menolak izin notifikasi tidak otomatis menghilangkan kebutuhan overlay.
+## Known limits in 2.0.0
 
-## Catatan batasan
-
-- Mini-app adalah fitur internal AeroWind. Aplikasi ini tidak mengubah aplikasi pihak ketiga menjadi floating window.
-- Browser memakai Android WebView dan memerlukan internet.
-- Catatan, preferensi, riwayat, dan bookmark disimpan lokal dalam data aplikasi.
-- Clipboard hanya dibaca saat tombol **Tempel** ditekan. Tidak ada pemantauan clipboard di latar belakang.
-- APK dari workflow adalah APK debug untuk pengujian, bukan paket release Play Store.
-
-## Struktur proyek
-
-Lihat [`PROJECT_MAP.md`](PROJECT_MAP.md) untuk peta modul dan tanggung jawab setiap bagian.
-
-
-## Mega floating customization
-Open Settings to choose Pill, Bubble, Side, Island, or Compact; adjust opacity (including 0% invisible touch mode), scale, auto-hide, edge snap, and saved placement. Android 7 uses the legacy overlay window type automatically, while Android 8+ uses the modern overlay type.
-
-## Calculator keypad
-The calculator now includes a touch keypad for digits, operators, parentheses, delete, square, square root, pi, equals, and scientific functions. Trigonometric input uses degrees.
+- Web Space hands pages off to the installed browser. It is not an embedded multi-tab browser.
+- The focus timer tracks its end time locally and catches up when the workspace is reopened. It does not yet post a separate background completion notification.
+- Workspace records are local to the app's WebView profile. Clearing app data or uninstalling removes them unless exported first.
+- This source package is a full project; the resulting APK still needs to be built and tested on a real device for OEM-specific overlay and keyboard behavior.

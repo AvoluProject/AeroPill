@@ -1,17 +1,18 @@
 # Changelog
 
-## 0.3.1 Mega Patch
-- Fixed Float-to-Int dimension conversion in PillOverlay expanded width, collapsed width, and height calculations.
-- Bumped versionCode to 4 and versionName to 0.3.1-mega.
+## 2.0.0 — Complete workspace redesign
 
+- Replaced the old native tab-strip workspace surface with a responsive local HTML/CSS/JavaScript workspace.
+- Added a new dashboard and command search.
+- Added a notes library, kanban task board, planner, focus room, stopwatch, calculator, unit converters, text studio and manual clipboard shelf.
+- Added saved web destinations with HTTP/HTTPS validation and external browser handoff.
+- Added light/dark appearance, accent selection and live floating pill preferences.
+- Added local JSON backup through Android share sheet.
+- Added native device/permission diagnostics bridge.
+- Retained the native Kotlin floating handle, drag behavior, edge snap, auto-hide and WindowManager lifecycle.
+- Updated app metadata to versionCode 200 / versionName 2.0.0.
 
-## 0.3.0 Mega Update
-- Floating modes: Pill, Bubble, and Side.
-- Live opacity control from 0-100%; at 0% the touch target remains active but invisible.
-- Floating scale control, auto-hide toggle, and saved placement preferences.
-- Expanded calculator keypad with editing, parentheses, operators, square, square root, and pi shortcuts.
-- Minimum Android version lowered to Android 7.0 (API 24).
-- Retains browser, notes, timer, stopwatch, converter, text tools, clipboard, diagnostics, and workspace.
+## Migration notes
 
-## 0.2.0
-- Initial AeroWind workspace and floating pill foundation.
+- Existing notes and settings from the previous native mini-app storage are not automatically imported into the new WebView workspace. Export or copy anything important from the previous build before replacing it.
+- Since Android applies app update signatures strictly, the 2.0.0 APK must be signed with the same key as the installed release APK to update in place. A debug APK is a separate test installation.

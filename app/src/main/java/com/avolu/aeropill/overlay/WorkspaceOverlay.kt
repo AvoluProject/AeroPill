@@ -1,86 +1,100 @@
 package com.avolu.aeropill.overlay
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.view.Gravity
-import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
-import android.widget.LinearLayout
-import android.widget.TextView
-import com.avolu.aeropill.core.AeroWindLogger
+import com.avolu.aeropill.BuildConfig
 import com.avolu.aeropill.data.AeroPreferences
-import com.avolu.aeropill.ui.UiKit
-import com.avolu.aeropill.workspace.MiniAppFactory
-import com.avolu.aeropill.workspace.MiniAppScreen
-import com.avolu.aeropill.workspace.WorkspaceTab
+import org.json.JSONObject
 
+/**
+ * AeroWind 2.0 workspace shell. The floating handle remains native while the
+ * complete workspace is rendered from local HTML/CSS/JS assets.
+ */
 class WorkspaceOverlay(
     private val context: Context,
     private val preferences: AeroPreferences,
-    private val factory: MiniAppFactory,
+    private val onSettingsChanged: () -> Unit,
     private val onClosed: () -> Unit
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val screens = mutableMapOf<WorkspaceTab, MiniAppScreen>()
-    private var root: LinearLayout? = null
-    private var content: FrameLayout? = null
-    private var activeScreen: MiniAppScreen? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var root: FrameLayout? = null
+    private var browser: WebView? = null
     private var windowParams: WindowManager.LayoutParams? = null
-    private var currentTab = WorkspaceTab.fromName(preferences.lastTab)
 
     fun isShowing(): Boolean = root != null
 
     fun show(): Boolean {
-        if (root != null) {
-            showTab(currentTab)
-            return true
-        }
-        val container = UiKit.column(context, 15).apply {
-            background = UiKit.rounded(UiKit.PANEL, 26, 0x554B5366, 1, context)
-            elevation = UiKit.dp(context, 20).toFloat()
-        }
-        val header = UiKit.row(context)
-        val brand = UiKit.column(context)
-        brand.addView(UiKit.text(context, "AEROWIND", 10f, UiKit.accent(context), true))
-        brand.addView(UiKit.text(context, "Ruang kerja mini", 17f, UiKit.WHITE, true).apply {
-            setPadding(0, UiKit.dp(context, 4), 0, 0)
-        })
-        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(UiKit.button(context, "×", false) { close() },
-            LinearLayout.LayoutParams(UiKit.dp(context, 42), UiKit.dp(context, 40)))
-        container.addView(header)
+        if (root != null) return true
 
-        val tabScroll = HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            isFillViewport = false
+        val webView = WebView(context).apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setLayerType(WebView.LAYER_TYPE_HARDWARE, null)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            settings.loadsImagesAutomatically = true
+            settings.javaScriptCanOpenWindowsAutomatically = false
+            settings.setSupportMultipleWindows(false)
+            settings.allowFileAccess = true
+            settings.allowContentAccess = false
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.safeBrowsingEnabled = true
+            addJavascriptInterface(NativeBridge(), "AeroNative")
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                    if (url.startsWith("file:///android_asset/aerowind/")) return false
+                    openExternal(url)
+                    return true
+                }
+            }
         }
-        val tabRow = UiKit.row(context)
-        WorkspaceTab.entries.forEach { tab ->
-            val button = UiKit.button(context, "${tab.glyph}  ${tab.label}", tab == currentTab) { showTab(tab) }
-            tabRow.addView(button, LinearLayout.LayoutParams(-2, UiKit.dp(context, 38)).apply {
-                rightMargin = UiKit.dp(context, 6)
-            })
-        }
-        tabScroll.addView(tabRow)
-        container.addView(tabScroll, LinearLayout.LayoutParams(-1, -2))
 
-        val divider = View(context).apply { setBackgroundColor(0xFF3A4050.toInt()) }
-        container.addView(divider, LinearLayout.LayoutParams(-1, UiKit.dp(context, 1)))
-        val frame = FrameLayout(context)
-        container.addView(frame, LinearLayout.LayoutParams(-1, 0, 1f))
+        val container = FrameLayout(context).apply {
+            background = GradientDrawable().apply {
+                setColor(android.graphics.Color.rgb(244, 246, 251))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), android.graphics.Color.rgb(222, 226, 237))
+            }
+            clipToOutline = true
+            elevation = dp(22).toFloat()
+            addView(webView, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+        }
 
         val metrics = context.resources.displayMetrics
-        val width = (metrics.widthPixels - UiKit.dp(context, 24)).coerceAtLeast(UiKit.dp(context, 260))
-        val maxHeight = (metrics.heightPixels - UiKit.dp(context, 36)).coerceAtLeast(UiKit.dp(context, 280))
+        val width = (metrics.widthPixels - dp(18)).coerceAtLeast(dp(270)).coerceAtMost(metrics.widthPixels)
+        val maxHeight = (metrics.heightPixels - dp(28)).coerceAtLeast(dp(300))
         val height = (metrics.heightPixels * preferences.panelHeightPercent / 100)
-            .coerceIn(UiKit.dp(context, 280).coerceAtMost(maxHeight), maxHeight)
+            .coerceIn(dp(300).coerceAtMost(maxHeight), maxHeight)
         val params = WindowManager.LayoutParams(
             width,
             height,
             OverlayWindowType.resolve(),
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.CENTER
@@ -89,53 +103,32 @@ class WorkspaceOverlay(
 
         return try {
             container.alpha = 0f
-            container.translationY = UiKit.dp(context, 18).toFloat()
+            container.scaleX = .985f
+            container.scaleY = .985f
             windowManager.addView(container, params)
-            container.animate().alpha(1f).translationY(0f).setDuration(240).start()
+            container.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start()
             root = container
-            content = frame
+            browser = webView
             windowParams = params
-            AeroWindLogger.record(context, "Workspace opened")
-            showTab(currentTab)
+            webView.loadUrl("file:///android_asset/aerowind/index.html")
             true
-        } catch (error: Exception) {
-            // Remove a partially attached window and reset references before allowing retry.
+        } catch (_: Exception) {
             runCatching { windowManager.removeView(container) }
+            runCatching { webView.destroy() }
             root = null
-            content = null
+            browser = null
             windowParams = null
-            activeScreen = null
-            AeroWindLogger.record(context, "Workspace attach failed: ${error.javaClass.simpleName}")
             false
         }
     }
 
-    private fun showTab(tab: WorkspaceTab) {
-        val frame = content ?: return
-        activeScreen?.onHidden()
-        currentTab = tab
-        preferences.lastTab = tab.name
-        val screen = screens.getOrPut(tab) { factory.create(tab) }
-        (screen.view.parent as? android.view.ViewGroup)?.removeView(screen.view)
-        frame.removeAllViews()
-        screen.view.alpha = 0f
-        screen.view.translationY = UiKit.dp(context, 8).toFloat()
-        frame.addView(screen.view, FrameLayout.LayoutParams(-1, -1))
-        screen.view.animate().alpha(1f).translationY(0f).setDuration(180).start()
-        activeScreen = screen
-        screen.onShown()
-        updateTabSelection()
-    }
+    private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
-    private fun updateTabSelection() {
-        val container = root ?: return
-        val scroll = container.getChildAt(1) as? HorizontalScrollView ?: return
-        val row = scroll.getChildAt(0) as? LinearLayout ?: return
-        WorkspaceTab.entries.forEachIndexed { index, tab ->
-            val button = row.getChildAt(index) as? TextView ?: return@forEachIndexed
-            val active = tab == currentTab
-            button.background = UiKit.rounded(if (active) UiKit.accent(context) else UiKit.CHIP, 13, context = context)
-            button.setTextColor(if (active) UiKit.BG else UiKit.WHITE)
+    private fun openExternal(raw: String) {
+        val uri = runCatching { Uri.parse(raw) }.getOrNull() ?: return
+        if (uri.scheme != "https" && uri.scheme != "http") return
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 
@@ -143,34 +136,114 @@ class WorkspaceOverlay(
         val view = root ?: return
         val params = windowParams ?: return
         val metrics = context.resources.displayMetrics
-        params.width = (metrics.widthPixels - UiKit.dp(context, 24)).coerceAtLeast(UiKit.dp(context, 260)).coerceAtMost(metrics.widthPixels)
-        val maxHeight = (metrics.heightPixels - UiKit.dp(context, 36)).coerceAtLeast(UiKit.dp(context, 280))
+        params.width = (metrics.widthPixels - dp(18)).coerceAtLeast(dp(270)).coerceAtMost(metrics.widthPixels)
+        val maxHeight = (metrics.heightPixels - dp(28)).coerceAtLeast(dp(300))
         params.height = (metrics.heightPixels * preferences.panelHeightPercent / 100)
-            .coerceIn(UiKit.dp(context, 280).coerceAtMost(maxHeight), maxHeight)
+            .coerceIn(dp(300).coerceAtMost(maxHeight), maxHeight)
         runCatching { windowManager.updateViewLayout(view, params) }
     }
 
     fun close() {
         val view = root ?: return
-        activeScreen?.onHidden()
-        activeScreen = null
-        content?.removeAllViews()
+        browser?.apply {
+            stopLoading()
+            loadUrl("about:blank")
+            removeJavascriptInterface("AeroNative")
+            (parent as? ViewGroup)?.removeView(this)
+            destroy()
+        }
+        browser = null
         runCatching { windowManager.removeView(view) }
         root = null
-        content = null
         windowParams = null
-        AeroWindLogger.record(context, "Workspace closed")
         onClosed()
     }
 
     fun destroy() {
-        activeScreen?.onHidden()
-        activeScreen = null
-        screens.values.forEach { runCatching { it.onDestroy() } }
-        screens.clear()
+        browser?.apply {
+            stopLoading()
+            removeJavascriptInterface("AeroNative")
+            (parent as? ViewGroup)?.removeView(this)
+            destroy()
+        }
+        browser = null
         root?.let { runCatching { windowManager.removeView(it) } }
         root = null
-        content = null
         windowParams = null
+    }
+
+    inner class NativeBridge {
+        @JavascriptInterface
+        fun closeWorkspace() = mainHandler.post { close() }
+
+        @JavascriptInterface
+        fun openExternal(url: String) = mainHandler.post { this@WorkspaceOverlay.openExternal(url) }
+
+        @JavascriptInterface
+        fun copyText(value: String) = mainHandler.post {
+            runCatching {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("AeroWind", value))
+            }
+        }
+
+        @JavascriptInterface
+        fun shareText(title: String, value: String) = mainHandler.post {
+            runCatching {
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, title.take(120))
+                    putExtra(Intent.EXTRA_TEXT, value.take(500_000))
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
+
+        @JavascriptInterface
+        fun getDeviceInfo(): String = JSONObject().apply {
+            put("device", Build.DEVICE ?: "Android")
+            put("model", Build.MODEL ?: "Unknown")
+            put("android", Build.VERSION.RELEASE ?: "Unknown")
+            put("sdk", Build.VERSION.SDK_INT)
+            put("abi", Build.SUPPORTED_ABIS.firstOrNull() ?: "Unknown")
+            put("version", BuildConfig.VERSION_NAME)
+        }.toString()
+
+        @JavascriptInterface
+        fun getPermissionState(): String = JSONObject().apply {
+            put("overlay", Settings.canDrawOverlays(context))
+            put("notifications", Build.VERSION.SDK_INT < 33 ||
+                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        }.toString()
+
+        @JavascriptInterface
+        fun getFloatingMode(): String = preferences.floatingMode
+
+        @JavascriptInterface
+        fun getFloatingOpacity(): Int = preferences.floatingOpacity
+
+        @JavascriptInterface
+        fun getFloatingScale(): Int = preferences.floatingScale
+
+        @JavascriptInterface
+        fun getFloatingAutoHide(): Boolean = preferences.floatingAutoHide
+
+        @JavascriptInterface
+        fun getEdgeSnapEnabled(): Boolean = preferences.edgeSnapEnabled
+
+        @JavascriptInterface
+        fun saveFloatingSettings(json: String) = mainHandler.post {
+            runCatching {
+                val value = JSONObject(json)
+                val mode = value.optString("mode", "PILL")
+                preferences.floatingMode = mode
+                preferences.floatingOpacity = value.optInt("opacity", preferences.floatingOpacity)
+                preferences.floatingScale = value.optInt("scale", preferences.floatingScale)
+                preferences.floatingAutoHide = value.optBoolean("auto", preferences.floatingAutoHide)
+                preferences.edgeSnapEnabled = value.optBoolean("snap", preferences.edgeSnapEnabled)
+                onSettingsChanged()
+            }
+        }
     }
 }

@@ -1,11 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -Eeuo pipefail
 
-# AeroWind Mega: sync source ke repo yang benar, pantau Actions, unduh APK.
+# AeroWind 2.0.0: sync complete redesign ke repo yang benar, pantau Actions, unduh APK.
 REPO="AvoluProject/AeroPill"
 REMOTE="https://github.com/${REPO}.git"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WORK_DIR="$HOME/.cache/aerowind-mega-deploy"
+WORK_DIR="$HOME/.cache/aerowind-v2-deploy"
 REPO_DIR="$WORK_DIR/repo"
 
 info() { printf '\n\033[1;36m[AeroWind]\033[0m %s\n' "$*"; }
@@ -88,7 +88,7 @@ else
   git -C "$REPO_DIR" checkout -B main
 fi
 
-info "Menyinkronkan source AeroWind Mega ke clone..."
+info "Menyinkronkan source AeroWind 2.0.0 ke clone..."
 rsync -a --delete --exclude='.git/' "$ROOT/" "$REPO_DIR/"
 cd "$REPO_DIR"
 git config user.name "AeroWind Builder"
@@ -98,7 +98,7 @@ if git diff --cached --quiet; then
   warn "Source sudah identik dengan branch main. Tidak ada commit/build baru yang perlu dibuat."
   exit 0
 fi
-git commit -m "AeroWind 0.3.1 Mega: fix floating dimension scaling"
+git commit -m "AeroWind 2.0.0: complete workspace redesign with HTML CSS JS"
 
 COMMIT="$(git rev-parse HEAD)"
 info "Mengirim source ke ${REPO}..."
@@ -120,9 +120,9 @@ fi
 info "Memantau build run #${RUN_ID}..."
 gh run watch "$RUN_ID" -R "$REPO" --exit-status
 
-OUT="/storage/emulated/0/Download/AeroWind-APKs"
+OUT="/storage/emulated/0/Download/AeroWind-2.0.0-APKs"
 if ! mkdir -p "$OUT" 2>/dev/null; then
-  OUT="$HOME/AeroWind-APKs"
+  OUT="$HOME/AeroWind-2.0.0-APKs"
   mkdir -p "$OUT"
   warn "Penyimpanan bersama tidak tersedia; APK disimpan di ${OUT}."
 fi

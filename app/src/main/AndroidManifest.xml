@@ -11,7 +11,7 @@
     <application
         android:name=".AeroWindApplication"
         android:allowBackup="true"
-        android:icon="@android:drawable/ic_menu_view"
+        android:icon="@drawable/aerowind_icon"
         android:label="AeroWind"
         android:supportsRtl="true"
         android:theme="@style/AeroWindTheme"

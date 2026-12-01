@@ -16,6 +16,7 @@ import com.avolu.aeropill.core.AeroWindLogger
 import com.avolu.aeropill.data.AeroPreferences
 import com.avolu.aeropill.ui.UiKit
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class PillOverlay(
     private val context: Context,
@@ -171,16 +172,16 @@ class PillOverlay(
     private fun expandedWidth(): Int {
         val scale = preferences.floatingScale / 100f
         val base = when (preferences.floatingMode) { "BUBBLE" -> 54; "SIDE" -> 48; "ISLAND" -> 188; "COMPACT" -> 104; else -> 154 }
-        return UiKit.dp(context, base * scale)
+        return UiKit.dp(context, (base * scale).roundToInt())
     }
     private fun collapsedWidth(): Int {
         val scale = preferences.floatingScale / 100f
-        return UiKit.dp(context, (if (preferences.floatingMode == "SIDE") 42 else 52) * scale)
+        return UiKit.dp(context, ((if (preferences.floatingMode == "SIDE") 42 else 52) * scale).roundToInt())
     }
     private fun floatingHeight(): Int {
         val scale = preferences.floatingScale / 100f
         val base = when (preferences.floatingMode) { "SIDE" -> 112; "BUBBLE" -> 54; else -> 46 }
-        return UiKit.dp(context, base * scale)
+        return UiKit.dp(context, (base * scale).roundToInt())
     }
 
     private fun setCollapsed(value: Boolean) {

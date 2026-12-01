@@ -16,8 +16,8 @@ android {
         applicationId = "com.avolu.aeropill"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0-mega"
+        versionCode = 4
+        versionName = "0.3.1-mega"
         testInstrumentationRunner = "android.test.InstrumentationTestRunner"
     }
 

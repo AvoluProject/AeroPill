@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 Mega Patch
+- Fixed Float-to-Int dimension conversion in PillOverlay expanded width, collapsed width, and height calculations.
+- Bumped versionCode to 4 and versionName to 0.3.1-mega.
+
+
 ## 0.3.0 Mega Update
 - Floating modes: Pill, Bubble, and Side.
 - Live opacity control from 0-100%; at 0% the touch target remains active but invisible.

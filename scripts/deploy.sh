@@ -98,7 +98,7 @@ if git diff --cached --quiet; then
   warn "Source sudah identik dengan branch main. Tidak ada commit/build baru yang perlu dibuat."
   exit 0
 fi
-git commit -m "AeroWind 0.3.0 Mega: floating modes and scientific keypad"
+git commit -m "AeroWind 0.3.1 Mega: fix floating dimension scaling"
 
 COMMIT="$(git rev-parse HEAD)"
 info "Mengirim source ke ${REPO}..."

@@ -20,7 +20,12 @@ class OverlayCoordinator(private val context: Context) {
         )
     }
 
-    fun start() = pill.show()
+    /** Start the native handle and open the workspace as a near-full-screen overlay. */
+    fun start() {
+        pill.show()
+        val opened = workspace.show()
+        pill.setWorkspaceVisible(opened)
+    }
 
     fun toggleWorkspace() {
         if (workspace.isShowing()) {

@@ -1,9 +1,14 @@
-# AeroWind 2.0.1
+# AeroWind 2.0.2
 
 **AeroWind is a local-first floating workspace for Android.** The floating handle and Android window lifecycle stay native in Kotlin. The workspace itself has been rebuilt as a responsive HTML/CSS/JavaScript application hosted inside Android WebView. The result is a much larger product surface with a real design system, modular workspace pages, and local persistence instead of a row of basic mini-app buttons.
 
-## What's new in 2.0.1
+## What's new in 2.0.2
 
+- **Launch directly into the floating workspace:** when overlay permission is already enabled, opening AeroWind immediately shows the complete workspace as a near-full-screen Android overlay. The small floating handle remains available to close/reopen it.
+- Default workspace size is now 96% display width and 90% display height, bounded to the visible screen.
+- Saved window positions are clamped to the current display when restored.
+- Fixed a malformed Kotlin string that blocked Android compilation.
+- App version metadata updated to `versionCode=202`, `versionName=2.0.2`.
 - Complete workspace redesign: responsive sidebar, command search, status bar, dashboard cards, responsive grids, modal flows, theme support, and subtle motion.
 - HTML/CSS/JavaScript workspace shipped as local Android assets. No remote frontend bundle or CDN is required at runtime.
 - Overview dashboard with task, note, planner and workspace snapshots.
@@ -75,21 +80,20 @@ Legacy Kotlin mini-app screens are retained in this release source for reference
 - Android Gradle Plugin: 8.7.3; Gradle: 8.9; JDK: 17.
 - CI also checks JavaScript syntax and runs calculator parser safety/accuracy tests.
 - Application ID remains `com.avolu.aeropill` so a compatible signed release can update the existing install.
-- `versionCode=200`, `versionName=2.0.1`.
+- `versionCode=202`, `versionName=2.0.2`.
 - Debug build has the `.debug` application ID suffix and is intended for testing.
 
 ### Build from Termux + GitHub Actions
 
-1. Extract `AeroWind-v2.0.1-source.zip` into Android Download storage.
-2. Open Termux and run:
+1. Extract the source into Android storage.
+2. Open Termux in the extracted project folder and run:
 
    ```bash
-   cd /storage/emulated/0/Download/AeroWind-v2.0.1
    bash scripts/deploy.sh
    ```
 
 3. The script targets **`AvoluProject/AeroPill`**. It syncs source, commits to `main`, pushes and monitors GitHub Actions.
-4. When CI succeeds, the APK and checksum are downloaded into `Download/AeroWind-2.0.1-APKs`.
+4. When CI succeeds, the script prints the Actions run URL. The APK is kept as the **`AeroWind-debug-apk`** artifact on GitHub; it is not automatically downloaded to the phone.
 
 The deployment script does not force-push. It preserves the repository's remote history and stops if the source cannot be synchronized safely. The build has not been represented as successful until GitHub Actions finishes green.
 
@@ -99,33 +103,16 @@ The deployment script does not force-push. It preserves the repository's remote 
 - **Internet**: used by the system browser after the user opens a web destination.
 - **Notifications**: requested on Android 13+ for the foreground service experience.
 
-## Known limits in 2.0.1
+## Known limits in 2.0.2
 
 - Web Space hands pages off to the installed browser. It is not an embedded multi-tab browser.
 - The focus timer tracks its end time locally and catches up when the workspace is reopened. It does not yet post a separate background completion notification.
 - Workspace records are local to the app's WebView profile. Clearing app data or uninstalling removes them unless exported first.
 - This source package is a full project; the resulting APK still needs to be built and tested on a real device for OEM-specific overlay and keyboard behavior.
 
-
 ## Menggunakan jendela mengambang
 1. Jalankan AeroWind sekali dan aktifkan izin **Tampil di atas aplikasi lain**.
-2. Jika izin sudah aktif, AeroWind langsung berjalan sebagai layanan mengambang dan layar peluncur tertutup.
-3. Ketuk tombol AeroWind untuk membuka ruang kerja.
-4. Seret bagian kiri bilah atas untuk memindahkan jendela.
-5. Seret sudut kanan bawah untuk mengubah lebar dan tinggi. Posisi dan ukuran tersimpan otomatis.
-
-
-## Menggunakan jendela mengambang
-1. Jalankan AeroWind sekali dan aktifkan izin **Tampil di atas aplikasi lain**.
-2. Jika izin sudah aktif, AeroWind langsung berjalan sebagai layanan mengambang dan layar peluncur tertutup.
-3. Ketuk tombol AeroWind untuk membuka ruang kerja.
-4. Seret bagian kiri bilah atas untuk memindahkan jendela.
-5. Seret sudut kanan bawah untuk mengubah lebar dan tinggi. Posisi dan ukuran tersimpan otomatis.
-
-
-## Menggunakan jendela mengambang
-1. Jalankan AeroWind sekali dan aktifkan izin **Tampil di atas aplikasi lain**.
-2. Jika izin sudah aktif, AeroWind langsung berjalan sebagai layanan mengambang dan layar peluncur tertutup.
-3. Ketuk tombol AeroWind untuk membuka ruang kerja.
-4. Seret bagian kiri bilah atas untuk memindahkan jendela.
-5. Seret sudut kanan bawah untuk mengubah lebar dan tinggi. Posisi dan ukuran tersimpan otomatis.
+2. Setelah izin aktif, membuka AeroWind akan langsung menampilkan workspace besar sebagai jendela mengambang, lalu layar peluncur tertutup.
+3. Ketuk handle AeroWind untuk menutup atau membuka kembali workspace.
+4. Seret area bilah atas untuk memindahkan jendela.
+5. Seret sudut kanan bawah untuk mengubah ukuran. Posisi dan ukuran disimpan otomatis.

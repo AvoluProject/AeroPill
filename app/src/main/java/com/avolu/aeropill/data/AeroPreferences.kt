@@ -20,11 +20,11 @@ class AeroPreferences(context: Context) {
         set(value) = prefs.edit().putBoolean("haptics", value).apply()
 
     var panelHeightPercent: Int
-        get() = prefs.getInt("panel_height_percent", 78).coerceIn(45, 96)
+        get() = prefs.getInt("panel_height_percent", 90).coerceIn(45, 96)
         set(value) = prefs.edit().putInt("panel_height_percent", value.coerceIn(45, 96)).apply()
 
     var panelWidthPercent: Int
-        get() = prefs.getInt("panel_width_percent", 94).coerceIn(55, 100)
+        get() = prefs.getInt("panel_width_percent", 96).coerceIn(55, 100)
         set(value) = prefs.edit().putInt("panel_width_percent", value.coerceIn(55, 100)).apply()
 
     var panelX: Int

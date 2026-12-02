@@ -1,39 +1,26 @@
 # Changelog
 
+## 2.0.2 — Workspace overlay launch
+
+- Opening AeroWind now starts the native floating handle and immediately displays the complete workspace in a near-full-screen Android overlay.
+- The floating handle remains available to close and reopen the workspace.
+- Increased the default workspace size to 96% of display width and 90% of display height, within safe screen bounds.
+- Clamp saved workspace coordinates when restoring the window so it cannot reopen outside the visible display.
+- Fixed the malformed multiline Kotlin string in the permission-gate screen that prevented compilation.
+- Updated app metadata to `versionCode 202` / `versionName 2.0.2`.
+- Updated the Termux deploy script to report the GitHub Actions artifact page instead of automatically downloading APK files.
+
 ## 2.0.1 — Complete workspace redesign
 
 - Replaced the old native tab-strip workspace surface with a responsive local HTML/CSS/JavaScript workspace.
-- Added a new dashboard and command search.
-- Added a notes library, kanban task board, planner, focus room, stopwatch, calculator, unit converters, text studio and manual clipboard shelf.
+- Added dashboard and command search, notes library, task board, planner, focus room, stopwatch, calculator, converters, text studio and clipboard shelf.
 - Added saved web destinations with HTTP/HTTPS validation and external browser handoff.
-- Added light/dark appearance, accent selection and live floating pill preferences.
-- Added local JSON backup through Android share sheet.
-- Added native device/permission diagnostics bridge.
+- Added light/dark appearance, accent selection and live floating-handle preferences.
+- Added local JSON backup through the Android share sheet and native device/permission diagnostics.
 - Retained the native Kotlin floating handle, drag behavior, edge snap, auto-hide and WindowManager lifecycle.
-- Updated app metadata to versionCode 200 / versionName 2.0.1.
+- App metadata: `versionCode 201` / `versionName 2.0.1`.
 
-## Migration notes
+### Migration notes
 
-- Existing notes and settings from the previous native mini-app storage are not automatically imported into the new WebView workspace. Export or copy anything important from the previous build before replacing it.
-- Since Android applies app update signatures strictly, the 2.0.1 APK must be signed with the same key as the installed release APK to update in place. A debug APK is a separate test installation.
-
-
-## 2.0.1 - Pembaruan mengambang
-- Antarmuka diterjemahkan ke Bahasa Indonesia.
-- Peluncur hanya menjadi gerbang izin. Jika izin overlay sudah aktif, layanan langsung berjalan lalu layar peluncur tertutup.
-- Jendela workspace dapat dipindahkan dengan menyeret bilah atas dan diubah ukurannya dari sudut kanan bawah.
-- Posisi dan ukuran jendela disimpan otomatis.
-
-
-## 2.0.1 - Pembaruan mengambang
-- Navigasi dan antarmuka utama diterjemahkan ke Bahasa Indonesia.
-- Jika izin overlay sudah aktif, AeroWind langsung menjalankan layanan mengambang lalu menutup layar peluncur.
-- Jendela workspace dapat dipindahkan dengan menyeret area kiri bilah atas dan diubah ukurannya dari sudut kanan bawah.
-- Posisi dan ukuran jendela disimpan otomatis.
-
-
-## 2.0.1 - Pembaruan mengambang
-- Navigasi dan antarmuka utama diterjemahkan ke Bahasa Indonesia.
-- Jika izin overlay sudah aktif, AeroWind langsung menjalankan layanan mengambang lalu menutup layar peluncur.
-- Jendela workspace dapat dipindahkan dengan menyeret area kiri bilah atas dan diubah ukurannya dari sudut kanan bawah.
-- Posisi dan ukuran jendela disimpan otomatis.
+- Existing notes and settings from the previous native mini-app storage are not automatically imported into the WebView workspace. Export or copy anything important from the previous build before replacing it.
+- Android applies app update signatures strictly. An APK must be signed with the same key as the installed APK to update in place. The CI workflow currently creates a debug APK with a `.debug` application ID suffix, so it installs as a separate test app.

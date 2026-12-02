@@ -102,8 +102,18 @@ class WorkspaceOverlay(
             .coerceIn(dp(280).coerceAtMost(maxWidth), maxWidth)
         val height = (metrics.heightPixels * preferences.panelHeightPercent / 100)
             .coerceIn(dp(360).coerceAtMost(maxHeight), maxHeight)
-        val initialX = if (preferences.panelX >= 0) preferences.panelX else ((metrics.widthPixels - width) / 2).coerceAtLeast(0)
-        val initialY = if (preferences.panelY >= 0) preferences.panelY else ((metrics.heightPixels - height) / 2).coerceAtLeast(dp(12))
+        val maxX = (metrics.widthPixels - width).coerceAtLeast(0)
+        val maxY = (metrics.heightPixels - height).coerceAtLeast(0)
+        val initialX = if (preferences.panelX >= 0) {
+            preferences.panelX.coerceIn(0, maxX)
+        } else {
+            ((metrics.widthPixels - width) / 2).coerceIn(0, maxX)
+        }
+        val initialY = if (preferences.panelY >= 0) {
+            preferences.panelY.coerceIn(0, maxY)
+        } else {
+            ((metrics.heightPixels - height) / 2).coerceIn(dp(12).coerceAtMost(maxY), maxY)
+        }
         val params = WindowManager.LayoutParams(
             width,
             height,

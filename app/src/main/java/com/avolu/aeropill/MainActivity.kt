@@ -45,9 +45,8 @@ class MainActivity : Activity() {
         val root = UiKit.column(this, 16).apply {
             setPadding(UiKit.dp(this@MainActivity, 24), UiKit.dp(this@MainActivity, 38), UiKit.dp(this@MainActivity, 24), UiKit.dp(this@MainActivity, 24))
         }
-        root.addView(UiKit.text(this, "AEROWIND 2.0.0", 12f, UiKit.accent(this), true))
-        root.addView(UiKit.text(this, "Ruang kerja yang
-selalu siap di layar.", 29f, android.graphics.Color.WHITE, true))
+        root.addView(UiKit.text(this, "AEROWIND 2.0.2", 12f, UiKit.accent(this), true))
+        root.addView(UiKit.text(this, "Ruang kerja yang\nselalu siap di layar.", 29f, android.graphics.Color.WHITE, true))
         root.addView(UiKit.text(this, "AeroWind berjalan sebagai jendela mengambang. Setelah izin diberikan, layar ini akan tertutup dan AeroWind langsung muncul di atas aplikasi lain.", 14f, UiKit.MUTED))
         val card = UiKit.card(this)
         card.addView(UiKit.text(this, "Satu izin diperlukan", 17f, android.graphics.Color.WHITE, true))

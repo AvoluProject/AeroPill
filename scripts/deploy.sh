@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -Eeuo pipefail
 
-# AeroWind 2.0.1: sync complete redesign ke repo yang benar, pantau Actions, unduh APK.
+# AeroWind 2.0.2: sync source, commit, push, dan pantau GitHub Actions.
 REPO="AvoluProject/AeroPill"
 REMOTE="https://github.com/${REPO}.git"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -88,7 +88,7 @@ else
   git -C "$REPO_DIR" checkout -B main
 fi
 
-info "Menyinkronkan source AeroWind 2.0.1 ke clone..."
+info "Menyinkronkan source AeroWind 2.0.2 ke clone..."
 rsync -a --delete --exclude='.git/' "$ROOT/" "$REPO_DIR/"
 cd "$REPO_DIR"
 git config user.name "AeroWind Builder"
@@ -98,7 +98,7 @@ if git diff --cached --quiet; then
   warn "Source sudah identik dengan branch main. Tidak ada commit/build baru yang perlu dibuat."
   exit 0
 fi
-git commit -m "AeroWind 2.0.1: Indonesian floating workspace with free drag and resize"
+git commit -m "AeroWind 2.0.2: open full floating workspace on launch"
 
 COMMIT="$(git rev-parse HEAD)"
 info "Mengirim source ke ${REPO}..."
@@ -120,13 +120,7 @@ fi
 info "Memantau build run #${RUN_ID}..."
 gh run watch "$RUN_ID" -R "$REPO" --exit-status
 
-OUT="/storage/emulated/0/Download/AeroWind-2.0.1-APKs"
-if ! mkdir -p "$OUT" 2>/dev/null; then
-  OUT="$HOME/AeroWind-2.0.1-APKs"
-  mkdir -p "$OUT"
-  warn "Penyimpanan bersama tidak tersedia; APK disimpan di ${OUT}."
-fi
-
-gh run download "$RUN_ID" -R "$REPO" --dir "$OUT"
-info "Selesai. File APK dan checksum ada di: ${OUT}"
-find "$OUT" -type f \( -name '*.apk' -o -name 'SHA256SUMS.txt' \) -print
+info "Build berhasil. Tidak ada file yang diunduh otomatis ke HP."
+info "Artefak APK tersedia pada halaman GitHub Actions run berikut:"
+printf 'https://github.com/%s/actions/runs/%s\n' "$REPO" "$RUN_ID"
+info "Nama artefak: AeroWind-debug-apk"

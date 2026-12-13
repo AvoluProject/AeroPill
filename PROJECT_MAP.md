@@ -1,11 +1,12 @@
-# AeroWind 2.0.1 Project Map
+# AeroWind 2.0.3 Project Map
 
 ```text
 MainActivity
   └── AeroPillService (foreground service)
         └── OverlayCoordinator
               ├── PillOverlay (native Kotlin)
-              └── WorkspaceOverlay (native WebView host)
+              ├── WorkspaceOverlay (native WebView host)
+              └── GoogleWindowOverlay (independent native browser window)
                     ├── NativeBridge
                     └── assets/aerowind/
                           ├── index.html
@@ -18,7 +19,8 @@ MainActivity
 - `overlay/AeroPillService.kt`: foreground service entry point.
 - `overlay/OverlayCoordinator.kt`: owns the floating handle and workspace lifecycle.
 - `overlay/PillOverlay.kt`: native floating handle, touch gestures, saved placement, edge snap and auto-hide.
-- `overlay/WorkspaceOverlay.kt`: full-size floating WebView window, WebView hardening, safe external URL routing, JavaScript bridge, clipboard and share sheet.
+- `overlay/WorkspaceOverlay.kt`: full-size floating workspace WebView, WebView hardening, safe external URL routing, JavaScript bridge, clipboard and share sheet.
+- `overlay/GoogleWindowOverlay.kt`: separate Google/browser window with native drag, resize, minimize, maximize/restore and saved geometry.
 - `data/AeroPreferences.kt`: persistent native pill and panel preferences.
 - `core/`: retained utility and legacy controller classes from the 0.3.x architecture.
 
@@ -35,6 +37,7 @@ MainActivity
 |---|---|
 | `closeWorkspace()` | Close the floating workspace window |
 | `openExternal(url)` | Open only HTTP/HTTPS URLs in Android browser |
+| `openGoogleWindow(query)` | Open the built-in Google window with a search query or HTTP/HTTPS address |
 | `copyText(text)` | Explicit copy action to Android clipboard |
 | `shareText(title, text)` | Open Android share sheet for text/JSON backup |
 | `getDeviceInfo()` | Return device/app diagnostics JSON |

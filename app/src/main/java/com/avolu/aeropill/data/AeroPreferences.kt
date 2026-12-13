@@ -35,6 +35,22 @@ class AeroPreferences(context: Context) {
         get() = prefs.getInt("panel_y", -1)
         set(value) = prefs.edit().putInt("panel_y", value).apply()
 
+    var googleWindowX: Int
+        get() = prefs.getInt("google_window_x", -1)
+        set(value) = prefs.edit().putInt("google_window_x", value).apply()
+
+    var googleWindowY: Int
+        get() = prefs.getInt("google_window_y", -1)
+        set(value) = prefs.edit().putInt("google_window_y", value).apply()
+
+    var googleWindowWidthPercent: Int
+        get() = prefs.getInt("google_window_width_percent", 94).coerceIn(55, 100)
+        set(value) = prefs.edit().putInt("google_window_width_percent", value.coerceIn(55, 100)).apply()
+
+    var googleWindowHeightPercent: Int
+        get() = prefs.getInt("google_window_height_percent", 72).coerceIn(40, 94)
+        set(value) = prefs.edit().putInt("google_window_height_percent", value.coerceIn(40, 94)).apply()
+
     var accentColor: Int
         get() = prefs.getInt("accent_color", 0xFFC2CDFF.toInt())
         set(value) = prefs.edit().putInt("accent_color", value).apply()

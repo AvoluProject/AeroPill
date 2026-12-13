@@ -1,6 +1,13 @@
-# AeroWind 2.0.2
+# AeroWind 2.0.3
 
-**AeroWind is a local-first floating workspace for Android.** The floating handle and Android window lifecycle stay native in Kotlin. The workspace itself has been rebuilt as a responsive HTML/CSS/JavaScript application hosted inside Android WebView. The result is a much larger product surface with a real design system, modular workspace pages, and local persistence instead of a row of basic mini-app buttons.
+**AeroWind is a local-first floating workspace for Android.** The floating handle, workspace window and Google Mini Window lifecycles stay native in Kotlin. The workspace itself has been rebuilt as a responsive HTML/CSS/JavaScript application hosted inside Android WebView. The result is a much larger product surface with a real design system, modular workspace pages, and local persistence instead of a row of basic mini-app buttons.
+
+## What's new in 2.0.3
+
+- **Google Mini Window:** built-in Google search and HTTP/HTTPS browsing in a separate native floating window above the workspace.
+- Drag the title bar, resize from the lower-right corner, minimize to a compact bar, maximize and restore with one tap.
+- Saved window position and dimensions are restored when Google Mini Window is opened again.
+- Search from Jelajah Web now opens inside AeroWind instead of immediately handing off to the external browser.
 
 ## What's new in 2.0.2
 
@@ -51,7 +58,7 @@ Legacy Kotlin mini-app screens are retained in this release source for reference
 | Module | Main capabilities |
 |---|---|
 | Overview | Workspace snapshots, recent notes, upcoming events, task progress, quick launch |
-| Web Space | Search handoff, saved destinations |
+| Web Space | Built-in Google Mini Window, HTTP/HTTPS browsing, saved destinations |
 | Notes | Multiple notes, autosave, copy and delete |
 | Task Board | Three workflow columns, priority, optional due dates |
 | Planner | Event list, date/time ordering and detail text |
@@ -105,7 +112,7 @@ The deployment script does not force-push. It preserves the repository's remote 
 
 ## Known limits in 2.0.2
 
-- Web Space hands pages off to the installed browser. It is not an embedded multi-tab browser.
+- Google Mini Window is a single embedded WebView window, not a multi-tab browser. The main workspace can stay open behind it; the browser window supports drag, resize, minimize and maximize.
 - The focus timer tracks its end time locally and catches up when the workspace is reopened. It does not yet post a separate background completion notification.
 - Workspace records are local to the app's WebView profile. Clearing app data or uninstalling removes them unless exported first.
 - This source package is a full project; the resulting APK still needs to be built and tested on a real device for OEM-specific overlay and keyboard behavior.

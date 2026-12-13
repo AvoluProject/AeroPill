@@ -34,6 +34,7 @@ class WorkspaceOverlay(
     private val context: Context,
     private val preferences: AeroPreferences,
     private val onSettingsChanged: () -> Unit,
+    private val onOpenGoogleWindow: (String) -> Unit,
     private val onClosed: () -> Unit
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -261,6 +262,9 @@ class WorkspaceOverlay(
 
         @JavascriptInterface
         fun openExternal(url: String) = mainHandler.post { this@WorkspaceOverlay.openExternal(url) }
+
+        @JavascriptInterface
+        fun openGoogleWindow(query: String) = mainHandler.post { onOpenGoogleWindow(query.take(2000)) }
 
         @JavascriptInterface
         fun copyText(value: String) = mainHandler.post {

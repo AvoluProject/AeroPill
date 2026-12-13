@@ -5,6 +5,7 @@ import com.avolu.aeropill.data.AeroPreferences
 
 class OverlayCoordinator(private val context: Context) {
     private val preferences = AeroPreferences(context)
+    private val googleWindow = GoogleWindowOverlay(context, preferences)
     private lateinit var workspace: WorkspaceOverlay
     private val pill = PillOverlay(context, preferences) {
         if (!preferences.tapOpensLastPosition && !workspace.isShowing()) preferences.lastTab = "BROWSER"
@@ -16,6 +17,7 @@ class OverlayCoordinator(private val context: Context) {
             context = context,
             preferences = preferences,
             onSettingsChanged = { pill.applyPreferences() },
+            onOpenGoogleWindow = { query -> googleWindow.show(query) },
             onClosed = { pill.setWorkspaceVisible(false) }
         )
     }
@@ -38,6 +40,7 @@ class OverlayCoordinator(private val context: Context) {
     }
 
     fun destroy() {
+        googleWindow.destroy()
         workspace.destroy()
         pill.destroy()
     }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.3 — Google Mini Window
+
+- Added a separate native Google Mini Window above the AeroWind workspace.
+- Search terms and HTTP/HTTPS addresses now open inside the floating WebView.
+- Added draggable title bar, lower-right resize handle, minimize, maximize/restore, back, forward, reload and close controls.
+- Saved Google window position and size locally and restored them on reopen.
+- Added a direct launch action to the Jelajah Web page.
+- Updated app metadata to `versionCode 203` / `versionName 2.0.3`.
+
+
 ## 2.0.2 — Workspace overlay launch
 
 - Opening AeroWind now starts the native floating handle and immediately displays the complete workspace in a near-full-screen Android overlay.

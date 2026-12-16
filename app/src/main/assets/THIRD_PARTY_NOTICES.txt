@@ -1,0 +1,3 @@
+Screen capture and touch-forwarding components are derived from DuoFold:
+https://github.com/MineACEx/DuoFold
+MIT License. See root LICENSE for the full license and copyright notice.

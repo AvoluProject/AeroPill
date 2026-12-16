@@ -1,0 +1,4 @@
+<resources>
+<string name="accessibility_summary">Memindahkan tampilan layar dan meneruskan sentuhan ke aplikasi asal.</string>
+<string name="accessibility_description">AeroShift menampilkan ulang layar secara lokal dan memetakan sentuhan ke posisi aslinya saat transformasi aktif. Layanan hanya aktif setelah pengguna menekan Mulai. Hentikan melalui tombol aplikasi, notifikasi, atau tiga jari.</string>
+</resources>
